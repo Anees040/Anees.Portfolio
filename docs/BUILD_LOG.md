@@ -1,5 +1,17 @@
 # Build log
 
+## 2026-12-25 — Ask Anees response quality and streaming refinement
+
+The original `"The AI stream was interrupted. Please try again later."` string was traced to `workers/ask-anees/src/worker.ts` rejecting a model frame whose JSON lacked an array `choices`. The Next.js proxy uses a different `"The response was interrupted..."` message, and the frontend has no such literal, so the observed message was the Worker stream-format path rather than a proxy timeout. The Worker now accepts `choices[].delta.content`, `choices[].message.content`, legacy `{ response: string }` frames, empty/`null` `choices`, and metadata/usage-only frames without text, while retaining failures for real provider errors, malformed frames, non-`stop`/`length` finish reasons and empty answers.
+
+Broad technology questions now trigger a project-aware retrieval baseline that includes `skills:1`, `sportlynk:2`, `fitpilot:3`, `sukoon:3` and `eduverse:3`, preventing the Concurrency Lab from crowding out SportLynk's owner-confirmed public stack. The system prompt now requires project-grouped technology answers, complete owner-confirmed SportLynk coverage, separation of demonstrated versus explored/planned use, concise evidence-based About answers and clean Markdown without backslash escapes or HTML. Common About Anees questions use a deterministic approved introduction with profile, education, skills, experience and SportLynk citations, avoiding model variability and avoiding invented employment or contributions.
+
+The frontend previously rendered assistant text directly with `white-space: pre-wrap`, so literal `\*` and `\*\*` reached the page. A dependency-free Markdown parser and React renderer now normalize escaped Markdown and render paragraphs, bold, italic, inline code and ordered/unordered lists as text-only React nodes; raw HTML is never interpreted. Targeted regressions cover escaped Markdown, list/bold/code rendering, usage-only and legacy stream frames, technology retrieval, the About fast path and real-index baseline selection.
+
+On 2026-12-25, the owner confirmed the SportLynk stack is accurate and approved for public use. The allowlisted knowledge documents and checked-in index now carry that owner-confirmed information; the index has 13 documents, 42 chunks and 1024-dimensional BGE-M3 vectors. `npm run ask-anees:index -- --dry-run` confirms 13 documents and 42 chunks without making model calls or writing the index.
+
+Verification: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run ask-anees:worker:check` and `git diff --check` pass; `npm run test:ask` passes **48/48** (including **32/32** backend cases). No Cloudflare Worker deployment or secret change occurred. The Vercel project connection and configured production environment variables could not be verified from this checkout; live Cloudflare stream interruption reproduction and post-deployment answer quality remain unverified.
+
 ## 2026-11-23 — Phase 6 Ask Anees with hosted open models
 
 The incoming checkout was clean and contained no Ask Anees drawer, API, OpenAI/Supabase runtime or ingestion code. The owner explicitly answered “Add the drawer in this checkout.” Added a focused portfolio-styled drawer and a separate `workers/ask-anees/` service rather than migrating the application. Only header/menu wiring and root mounting change in the existing UI; section source, assets, tokens and motion engines remain intact. Two previous tests now assert that the new closed drawer is hidden instead of absent.

@@ -6,9 +6,9 @@ async function open(page: Page) {
   else { await page.locator(".mobile-menu summary").click(); await page.locator(".menu-panel").getByRole("link", { name: "Ask Anees" }).click(); }
   await expect(page.getByRole("dialog", { name: "Ask Anees" })).toBeVisible();
 }
-async function mock(page: Page, slow = false, fail = false) {
+async function mock(page: Page, slow = false, fail = false, markdown = false) {
   await page.route("**/api/ask-anees", route => route.request().method() === "GET" ? route.fulfill({ json: { available: true, message: "Answers use curated public portfolio knowledge." } }) : route.continue());
-  await page.addInitScript(({ slow, fail }) => {
+  await page.addInitScript(({ slow, fail, markdown }) => {
     const original = window.fetch;
     window.fetch = async (url, init) => {
       if (String(url) !== "/api/ask-anees" || init?.method !== "POST") return original(url, init);
@@ -18,9 +18,10 @@ async function mock(page: Page, slow = false, fail = false) {
       const stream = new ReadableStream<Uint8Array>({
         start(controller) {
           const send = (event: unknown) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
-          send({ type: "start" }); send({ type: "delta", text: "SportLynk is a team Final Year Project. " });
+          send({ type: "start" });
+          send({ type: "delta", text: markdown ? "SportLynk is a \\*\\*team Final Year Project\\*\\*.\n\n\\- Flutter\n\\- React/Vite\n\nUse \\`Node.js\\`." : "SportLynk is a team Final Year Project. " });
           timer = setTimeout(() => {
-            send({ type: "delta", text: "It is in development and not launched. " + "Long-answer-wrapping-example".repeat(70) });
+            if (!markdown) send({ type: "delta", text: "It is in development and not launched. " + "Long-answer-wrapping-example".repeat(70) });
             send({ type: "sources", sources: [{ id: "sportlynk", title: "SportLynk case study", href: "/work/sportlynk" }, { id: "invented", title: "Unsafe", href: "https://invented.example" }] }); send({ type: "complete" }); controller.close();
           }, slow ? 60_000 : 500);
         },
@@ -28,10 +29,11 @@ async function mock(page: Page, slow = false, fail = false) {
       });
       return new Response(stream, { headers: { "Content-Type": "text/event-stream" } });
     };
-  }, { slow, fail });
+  }, { slow, fail, markdown });
 }
 
 test("unconfigured chat stays truthful, focused and accessible", async ({ page }) => {
+  await page.route("**/api/ask-anees", route => route.fulfill({ json: { available: false, message: "Ask Anees is awaiting setup. You can contact Anees directly in the meantime." } }));
   await page.goto("/"); await open(page);
   await expect(page.locator("#ask-anees-question")).toBeFocused();
   await expect(page.getByRole("dialog")).toContainText("awaiting setup");
@@ -67,6 +69,16 @@ test("free quota error offers a clear retry without fabricated answers", async (
   await page.locator("#ask-anees-question").fill("Who is Anees?"); await page.getByRole("button", { name: "Send question" }).click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText("free daily AI allowance"); await expect(page.getByRole("button", { name: "Retry question" })).toBeVisible();
   await page.getByRole("button", { name: "Retry question" }).click(); await expect(page.getByRole("dialog").getByRole("alert")).toContainText("00:00 UTC");
+});
+test("assistant Markdown renders bold, lists and inline code without literal escapes", async ({ page }) => {
+  await mock(page, false, false, true); await page.goto("/"); await open(page);
+  await page.locator("#ask-anees-question").fill("Tell me about SportLynk."); await page.getByRole("button", { name: "Send question" }).click();
+  const conversation = page.getByRole("region", { name: "Conversation" });
+  await expect(conversation.locator("strong")).toHaveText("team Final Year Project");
+  await expect(conversation.locator("ul li")).toHaveCount(2);
+  await expect(conversation.locator("code")).toHaveText("Node.js");
+  await expect(conversation).not.toContainText("\\*");
+  await expect(conversation).not.toContainText("\\-");
 });
 
 for (const width of [320, 375, 390, 414, 768, 1024, 1280, 1440, 1920]) test(`drawer layout and sources at ${width}px`, async ({ page }) => {

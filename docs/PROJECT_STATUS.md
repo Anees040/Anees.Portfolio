@@ -1,5 +1,11 @@
 # Project status
 
+## Current state — Ask Anees quality and streaming refinement, 25 December 2026
+
+The Ask Anees backend remains on Cloudflare Workers Free with the existing authenticated Worker and Next.js proxy. Response refinement now includes: the owner-confirmed public SportLynk stack in broad stack retrieval, a deterministic approved introduction for common About Anees questions, a Worker stream parser that tolerates metadata/usage frames and both `choices` and legacy `response` frame shapes, a stricter clean-Markdown prompt, and a dependency-free React Markdown renderer for bold, italic, inline code and lists. The checked-in index contains 13 approved documents, 42 chunks and 1024-dimensional BGE-M3 vectors. No secret, paid provider or billing setting was changed.
+
+Local verification passes: typecheck, lint, production build, **32/32** Ask Anees backend tests and **48/48** Ask Anees browser/drawer tests. The real checked-in index was read-only probed and the broad technology query selects `skills:1`, `sportlynk:2`, `fitpilot:3`, `sukoon:3` and `eduverse:3`. The Cloudflare production deployment and live answer quality remain unverified; this change does not deploy the Worker. The existing full-suite inherited failures are unchanged and outside this task.
+
 ## Current state — Phase 6 review gate, 23 November 2026
 
 Ask Anees is implemented with a separate authenticated Cloudflare Workers AI service and the owner-approved new drawer in this checkout. Exact Gemma 4/BGE-M3 bindings, hybrid retrieval, bounded streaming, registered sources, cancellation, separate indexing authentication and fail-closed free-quota handling are complete. The existing portfolio sections, assets and motion remain preserved. No OpenAI/Supabase runtime is required; neither was present to remove.

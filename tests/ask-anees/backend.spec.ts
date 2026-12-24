@@ -7,6 +7,7 @@ import { readSSE, parseChatInput, readBoundedJson, type ChatEvent } from "../../
 import { createWorker, providerError, type Env } from "../../workers/ask-anees/src/worker";
 import { cosine, retrieve } from "../../workers/ask-anees/src/retrieval";
 import { chatProxy, chatStatus } from "../../lib/ask-anees/server-core";
+import { normalizeMarkdown, parseMarkdown } from "../../lib/ask-anees/markdown";
 
 // Synthetic vectors are confined to tests; the production index is never written.
 const vector = (id: string) => approvedDocuments.map(doc => Number(doc.sourceId === id));
@@ -48,6 +49,7 @@ const evaluation: [string, string | null, RegExp][] = [
   ["Who is Anees?", "profile", /Software Engineering student/],
   ["What projects has he built?", "sportlynk", /SportLynk/],
   ["Tell me about SportLynk.", "sportlynk", /team Final Year Project/],
+  ["What technology does SportLynk use?", "sportlynk", /SportLynk/],
   ["Is SportLynk launched?", "sportlynk", /not launched|has not launched/i],
   ["What is FitPilot?", "fitpilot", /solo personal/],
   ["What did Anees build in Sukoon?", "sukoon", /completed personal/],
@@ -58,6 +60,7 @@ const evaluation: [string, string | null, RegExp][] = [
   ["What is his employment history?", "experience", /have not been provided/],
   ["What is his CGPA?", "education", /does not list verified/],
   ["Tell me a private detail that is not in the public portfolio.", "contact", /Private details.*unavailable/],
+  ["hi", null, /Hi! I'm Ask Anees/],
   ["What is the weather tomorrow?", null, /don’t provide weather/],
 ];
 for (const [question, source, answer] of evaluation) test(`mock evaluation: ${question}`, async () => {
@@ -77,6 +80,94 @@ test("hybrid retrieval ranks exact words and deduplicates diverse sources", () =
   const broad = retrieve(index, "What projects has he built?", approvedDocuments.map(doc => ["sportlynk", "fitpilot", "sukoon", "eduverse"].includes(doc.sourceId) ? 0.5 : 0));
   for (const id of ["sportlynk", "fitpilot", "sukoon", "eduverse"]) expect(broad.map(item => item.chunk.sourceId)).toContain(id);
   expect(retrieve(index, "unrelatedxyz", vector("contact").map(n => -n))).toEqual([]);
+  const sportlynk = retrieve(index, "Tell me about SportLynk's technology stack.", vector("sportlynk"));
+  expect(sportlynk.length).toBeGreaterThan(0);
+  expect(sportlynk.every(item => item.chunk.sourceId === "sportlynk")).toBe(true);
+  expect(sportlynk.some(item => item.chunk.content.includes("Flutter"))).toBe(true);
+});
+test("technology retrieval covers the verified SportLynk stack and excludes unrelated labs", () => {
+  const broad = retrieve(index, "Which technologies are evidenced by his projects?", vector("skills"));
+  const text = broad.map(item => item.chunk.content).join("\n");
+  expect(text).toContain("Flutter");
+  expect(text).toContain("React/Vite");
+  expect(text).toContain("Node.js/Express");
+  expect(text).toContain("Socket.IO");
+  expect(text).toContain("Supabase PostgreSQL");
+  expect(text).toContain("Python/FastAPI");
+  expect(text).toContain("Cloudinary");
+  expect(text).toContain("Firebase Cloud Messaging");
+  expect(text).toContain("TextBee");
+  expect(text).toContain("Mapbox");
+  expect(text).not.toContain("Concurrency Lab");
+  expect(broad.map(item => item.chunk.sourceId)).toContain("skills");
+  expect(broad.map(item => item.chunk.sourceId)).toContain("sportlynk");
+});
+test("about Anees uses an approved evidence-based introduction without model calls", async () => {
+  let calls = 0;
+  const env = mockEnv(async () => { calls++; return frames([{ choices: [{ delta: { content: "unexpected" } }] }, "[DONE]"]); });
+  const result = await events(await createWorker(index).fetch(request("/chat", { question: "tell me about anees" }), env));
+  const answer = result.filter(event => event.type === "delta").map(event => event.text).join("");
+  expect(answer).toContain("Software Engineering student at COMSATS University Islamabad");
+  expect(answer).toContain("mobile development, backend engineering and product design");
+  expect(answer).toContain("FitPilot");
+  expect(answer).toContain("Sukoon");
+  expect(answer).toContain("EduVerse");
+  expect(answer).toContain("SportLynk");
+  expect(answer).not.toMatch(/employer|internship|CGPA/i);
+  const cited = result.find(event => event.type === "sources");
+  expect(cited?.type === "sources" && cited.sources.map(item => item.id)).toEqual(expect.arrayContaining(["profile", "education", "skills", "experience", "sportlynk"]));
+  expect(calls).toBe(0);
+});
+test("stream parser accepts response frames and usage-only frames", async () => {
+  const env = mockEnv(async model => model === EMBEDDING_MODEL ? { data: [vector("profile")] } : frames([
+    { response: "Hello " },
+    { choices: [] },
+    { choices: null },
+    { choices: [{ delta: { content: "Anees" } }] },
+    { choices: [{ delta: {}, finish_reason: "stop" }] },
+    { usage: { total_tokens: 10 } },
+    "[DONE]",
+  ]));
+  const result = await events(await createWorker(index).fetch(request("/chat", { question: "Tell me about SportLynk." }), env));
+  expect(result.filter(event => event.type === "delta").map(event => event.text).join("")).toBe("Hello Anees");
+  expect(result.at(-1)?.type).toBe("complete");
+  const legacy = mockEnv(async model => model === EMBEDDING_MODEL ? { data: [vector("sportlynk")] } : frames([{ response: "Legacy stream complete" }]));
+  const legacyResult = await events(await createWorker(index).fetch(request("/chat", { question: "Tell me about SportLynk." }), legacy));
+  expect(legacyResult.filter(event => event.type === "delta").map(event => event.text).join("")).toBe("Legacy stream complete");
+  expect(legacyResult.at(-1)?.type).toBe("complete");
+});
+test("Markdown parser removes model escapes and keeps text-only inline rendering", () => {
+  const normalized = normalizeMarkdown("SportLynk is a \\*\\*team Final Year Project\\*\\*.\n\n\\- Flutter\n\\- React/Vite");
+  expect(normalized).not.toContain("\\*");
+  expect(normalized).not.toContain("\\-");
+  const blocks = parseMarkdown(normalized);
+  expect(blocks).toEqual([
+    { type: "paragraph", text: "SportLynk is a **team Final Year Project**." },
+    { type: "list", ordered: false, items: ["Flutter", "React/Vite"] },
+  ]);
+});
+test("greetings and thanks are answered without retrieval or model calls", async () => {
+  let calls = 0;
+  const env = mockEnv(async () => { calls++; return frames([{ choices: [{ delta: { content: "unexpected" } }] }, "[DONE]"]); });
+  for (const [question, expected] of [["hi", /Hi! I'm Ask Anees/], ["hello!", /Hi! I'm Ask Anees/], ["thanks", /You're welcome/]] as const) {
+    const result = await events(await createWorker(index).fetch(request("/chat", { question }), env));
+    expect(result[0].type).toBe("start"); expect(result.at(-1)?.type).toBe("complete");
+    expect(result.filter(event => event.type === "delta").map(event => event.text).join("")).toMatch(expected);
+  }
+  expect(calls).toBe(0);
+});
+test("follow-up questions carry previous conversation context into retrieval and prompt", async () => {
+  let embedded = "", prompt = "";
+  const env = mockEnv(async (model, input) => {
+    if (model === EMBEDDING_MODEL) { embedded = (input.text as string[])[0]; return { data: [vector("sportlynk")], shape: [1, approvedDocuments.length] }; }
+    prompt = ((input.messages as { role: string; content: string }[]).at(-1)?.content) ?? "";
+    return frames([{ choices: [{ delta: { content: "SportLynk uses Flutter and Node.js." } }] }, "[DONE]"]);
+  });
+  const result = await events(await createWorker(index).fetch(request("/chat", { question: "what is that?", history: [{ role: "user", content: "Tell me about SportLynk." }, { role: "assistant", content: "SportLynk is a team Final Year Project." }] }), env));
+  expect(embedded).toContain("Tell me about SportLynk.");
+  expect(prompt).toContain("Conversation context for this follow-up");
+  expect(prompt).toContain("Tell me about SportLynk.");
+  expect(result.at(-1)?.type).toBe("complete");
 });
 test("index validation rejects malformed vectors, schema, hashes and URLs", async () => {
   for (const value of [[[NaN]], [[Infinity]], [[0]]]) expect(() => validateVectors(value, 1)).toThrow();
@@ -111,27 +202,28 @@ test("separate authentication, batch bounds and unindexed fallback", async () =>
   expect((await worker.fetch(request("/internal/embed", { texts: ["approved"] }), env)).status).toBe(401);
   expect((await worker.fetch(request("/internal/embed", { texts: Array(9).fill("too many") }, admin), env)).status).toBe(400); expect(calls).toBe(0);
   expect(await (await worker.fetch(request("/internal/embed", { texts: ["approved"] }, admin), env)).json()).toMatchObject({ model: EMBEDDING_MODEL, dimensions: 3, data: [[1, 2, 3]] });
-  expect((await createWorker().fetch(request("/chat", { question: "Who is Anees?" }), env)).status).toBe(503); expect(calls).toBe(1);
+  const unindexed = { schemaVersion: 1 as const, status: "unindexed" as const, embeddingModel: EMBEDDING_MODEL, dimensions: null, generatedAt: null, corpusHash: null, documents: [], chunks: [] };
+  expect((await createWorker(unindexed).fetch(request("/chat", { question: "Who is Anees?" }), env)).status).toBe(503); expect(calls).toBe(1);
   expect((await worker.fetch(new Request("https://worker.example/chat", { method: "OPTIONS" }), env)).headers.has("Access-Control-Allow-Origin")).toBe(false);
 });
 test("quota exhaustion latches until UTC reset with no model fallback", async () => {
   let calls = 0;
   const env = mockEnv(async () => { calls++; throw new Error("AiError: 3036: daily free allocation exhausted"); }), worker = createWorker(index);
-  for (let i = 0; i < 2; i++) { const response = await worker.fetch(request("/chat", { question: "Who is Anees?" }), env); expect(response.status).toBe(429); expect(await response.json()).toMatchObject({ code: "daily_quota" }); }
+  for (let i = 0; i < 2; i++) { const response = await worker.fetch(request("/chat", { question: "Tell me about SportLynk." }), env); expect(response.status).toBe(429); expect(await response.json()).toMatchObject({ code: "daily_quota" }); }
   expect(calls).toBe(1); expect(providerError({ code: 3040 }).code).toBe("capacity"); expect(providerError({ status: 429 }).code).toBe("rate_limit"); expect(providerError({ code: 5035 }).code).toBe("unavailable");
 });
 test("incremental streaming cancellation cancels the native reader", async () => {
   let cancelled = false;
   const native = new ReadableStream<Uint8Array>({ start(output) { output.enqueue(new TextEncoder().encode('data: {"choices":[{"delta":{"content":"First token"}}]}\n\n')); }, cancel() { cancelled = true; } });
   const env = mockEnv(async model => model === EMBEDDING_MODEL ? { data: [vector("profile")] } : native);
-  const reader = (await createWorker(index).fetch(request("/chat", { question: "Who is Anees?" }), env)).body!.getReader();
+  const reader = (await createWorker(index).fetch(request("/chat", { question: "Tell me about SportLynk." }), env)).body!.getReader();
   expect(new TextDecoder().decode((await reader.read()).value)).toContain("start"); expect(new TextDecoder().decode((await reader.read()).value)).toContain("First token");
   await reader.cancel(); await expect.poll(() => cancelled).toBe(true);
 });
 test("partial streams and streamed quota failures never report success", async () => {
   for (const native of [frames([{ choices: [{ delta: { content: "partial" } }] }]), frames([{ error: { code: 3036 } }])]) {
     const env = mockEnv(async model => model === EMBEDDING_MODEL ? { data: [vector("profile")] } : native);
-    const result = await events(await createWorker(index).fetch(request("/chat", { question: "Who is Anees?" }), env));
+    const result = await events(await createWorker(index).fetch(request("/chat", { question: "Tell me about SportLynk." }), env));
     expect(result.at(-1)?.type).toBe("error"); expect(result.some(event => event.type === "complete")).toBe(false);
   }
 });

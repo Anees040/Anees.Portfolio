@@ -18,7 +18,9 @@ npm run build
 npm run start -- --port 3100
 ```
 
-A first build needs Google Fonts access/cache. next/font then serves fonts locally. The portfolio renders without AI configuration. Ask Anees requires only a server-side Worker URL and application secret, with no paid inference API key. Follow [the short Cloudflare setup guide](docs/ASK_ANEES_SETUP.md) to authenticate your free account, deploy and generate real embeddings. The checked-in index remains explicitly unindexed until that setup succeeds. The assertion fixture below uses an optional build/server flag; use the same value in both environments. Ordinary previews omit it or set it to `0`.
+A first build needs Google Fonts access/cache. next/font then serves fonts locally. The portfolio renders without AI configuration. Ask Anees requires only a server-side Worker URL and application secret, with no paid inference API key. The checked-in Worker index currently contains 13 approved documents, 42 chunks and 1024-dimensional BGE-M3 vectors. Follow [the Cloudflare and Vercel setup guide](docs/ASK_ANEES_SETUP.md) to configure and deploy the separate services. The assertion fixture below uses an optional build/server flag; use the same value in both environments. Ordinary previews omit it or set it to `0`.
+
+If this GitHub repository is connected to Vercel and `master` is the production branch, pushing to `master` normally starts a Vercel build/deployment. `.env.local` is not uploaded: configure `ASK_ANEES_WORKER_URL` and `ASK_ANEES_WORKER_SECRET` in Vercel's server-side project environment settings, then redeploy. Vercel does not deploy the Cloudflare Worker; Worker code, secrets and index must be deployed/configured separately with Wrangler.
 
 `npm run ask-anees:index -- --dry-run` checks the 13 approved knowledge documents without inference. `npm run ask-anees:index` builds the static index through the authenticated BGE-M3 endpoint. `npm run test:ask` runs focused mock/backend and production-browser checks. `npm run ask-anees:worker:check` bundles the Worker locally without deployment. No model weights are downloaded.
 

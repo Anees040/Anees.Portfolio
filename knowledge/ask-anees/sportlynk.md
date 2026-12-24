@@ -1,15 +1,26 @@
 # SportLynk
 
-SportLynk is Muhammad Anees's team Final Year Project, focused on sports venue booking and competitive matchmaking. It is a private project currently in development. SportLynk has not launched.
+SportLynk is Muhammad Anees's team Final Year Project: a sports venue booking and competitive matchmaking product. It is a team FYP/demo project in development and not launched. It is not a commercial product, has no verified real-world customers, and does not process real money.
 
-## Product direction
+## Technology
 
-The approved public case study explains venue discovery, booking and competitive matchmaking as product direction. The product map and court artwork are conceptual. They are not verified implementation diagrams or application screenshots.
+- Mobile application: Flutter.
+- Admin and venue-owner dashboards: React/Vite.
+- Backend: Node.js, Express REST API and Socket.IO.
+- Database: Supabase PostgreSQL.
+- ML/AI services: Python and FastAPI.
+- Integrations: Cloudinary, Firebase Cloud Messaging, TextBee and Mapbox.
 
-## Contribution and implementation boundaries
+## Features
 
-Anees is developing SportLynk with his Final Year Project team. The public portfolio does not establish individual task ownership, teammates' specific work, implemented-versus-planned feature lists or the private technology stack. Do not attribute all team work to Anees or infer a backend framework, database, rating algorithm or deployment from the product concept.
+- Sports venue discovery and booking.
+- Teams and competitive matchmaking.
+- ELO-based ratings.
+- Venue-owner management and availability.
+- Tournaments.
+- Chat and notifications.
+- AI Scout assistant.
 
-## Status and outcomes
+## Status and contribution boundaries
 
-SportLynk remains in development, not launched. No verified users, customers, revenue, downloads, production deployment or measured business outcomes are published. The portfolio's Concurrency Lab is an independent simplified educational demonstration, not evidence of SportLynk's backend.
+SportLynk is a team Final Year Project/demo project, not a launched commercial product. No verified real-world customers, revenue, downloads, production deployment or measured business outcomes are published, and it does not process real money. The public portfolio does not establish individual task ownership or teammates' specific work; do not attribute all team work to Anees.

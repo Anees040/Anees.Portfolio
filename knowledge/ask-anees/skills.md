@@ -12,4 +12,4 @@ FitPilot uses SQLite for local records and Supabase for remote synchronization. 
 
 ## AI exploration and limits
 
-FitPilot and EduVerse contain AI-related capture, coaching or study-tool integrations. The portfolio treats these as applied AI learning and exploration, with correction and output limitations. An integration does not establish model quality, production reliability or training a foundation model. No verified SportLynk technology stack is published. Do not infer other technologies or proficiency from interests alone.
+FitPilot and EduVerse contain AI-related capture, coaching or study-tool integrations. The portfolio treats these as applied AI learning and exploration, with correction and output limitations. An integration does not establish model quality, production reliability or training a foundation model. SportLynk's verified stack includes Flutter, React/Vite, Node.js/Express, Socket.IO, Supabase PostgreSQL, Python/FastAPI, Cloudinary, Firebase Cloud Messaging, TextBee and Mapbox. Do not infer other technologies or proficiency from interests alone.

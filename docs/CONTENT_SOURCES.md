@@ -1,5 +1,9 @@
 # Verified content and asset sources
 
+## SportLynk technology disclosure — 25 December 2026
+
+The owner confirmed that the exact technology stack listed in `knowledge/ask-anees/sportlynk.md` is accurate and approved for public use: Flutter; React/Vite; Node.js/Express and Socket.IO; Supabase PostgreSQL; Python/FastAPI; Cloudinary; Firebase Cloud Messaging; TextBee; and Mapbox. This is owner-confirmed information, not an independent review of the private repository. SportLynk remains in development and not launched; individual contributions, production deployment, users, customers and outcomes remain unverified.
+
 ## Phase 6 approved knowledge — 23 November 2026
 
 The 13 allowlisted documents under `knowledge/ask-anees/` adapt the current approved profile, skill groups, case studies and the owner's explicit Phase 6 factual boundaries. Only these documents are read; the repository, agent instructions, QA materials, private notes and environment files are never ingested. The documents cover profile, education, skills, experience, four projects, engineering decisions, certificates, goals, contact and local portfolio experiences. No biography, academic results, internship tasks, credentials, private implementation or metrics were invented.
@@ -65,7 +69,7 @@ Each shipping screenshot also embeds its exact origin and acquisition date in JP
 
 ## Open verification
 
-No production launch is claimed for any project. Phase 3 now includes source-reviewed case studies, but personal contribution narratives and measured outcomes still need owner confirmation. Approved illustrations are integrated; the private photograph is not used. Independent facial states need aligned frames. Certificates and full education history remain missing owner content. No AI knowledge base exists.
+No production launch is claimed for any project. Phase 3 now includes source-reviewed case studies, but personal contribution narratives and measured outcomes still need owner confirmation. Approved illustrations are integrated; the private photograph is not used. Independent facial states need aligned frames. Certificates and full education history remain missing owner content. Ask Anees has 13 allowlisted knowledge documents and a checked-in index of 42 BGE-M3 vectors; live Worker deployment and answer quality remain unverified.
 
 ## Phase 3 implementation review — 16 November 2026
 

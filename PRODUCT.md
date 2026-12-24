@@ -1,8 +1,8 @@
 # Product
 
-## Current implementation boundary — Phase 6, 23 November 2026
+## Current implementation boundary — Phase 6, 25 December 2026
 
-The owner explicitly authorized Ask Anees using free Cloudflare Workers AI, and confirmed that this checkout should receive a new drawer because the referenced previous interface/backend was absent. This overrides earlier AI-service exclusions for this task. Preserve the existing portfolio identity and all completed sections. A separate authenticated Worker uses the exact Gemma 4 and BGE-M3 models; approved Markdown and a compact server-side static index provide RAG. No paid provider/fallback, billing change, local model weights, account authentication, deployment, commit or push is authorized. Stop at Phase 6 review. The initial index remains explicitly unindexed pending owner account setup and real embeddings.
+The owner explicitly authorized Ask Anees using free Cloudflare Workers AI, and confirmed that this checkout should receive a new drawer because the referenced previous interface/backend was absent. This overrides earlier AI-service exclusions for this task. Preserve the existing portfolio identity and all completed sections. A separate authenticated Worker uses the exact Gemma 4 and BGE-M3 models; approved Markdown and a compact server-side static index provide RAG. The owner confirmed the SportLynk stack in `knowledge/ask-anees/sportlynk.md` is accurate and approved for public use on 2026-12-25; it is owner-confirmed, not independently source-verified. The checked-in index now contains 13 approved documents, 42 chunks and 1024-dimensional BGE-M3 vectors. The 2026-12-25 quality-refinement commit/push is authorized; deploying the Cloudflare Worker, changing billing, or using a paid provider is not authorized by that approval. Stop at Phase 6 review.
 
 ## Current correction boundary — 20 November 2026
 
@@ -41,7 +41,7 @@ Muhammad Anees's personal developer portfolio, not a studio or agency. Preserve 
 - User confirms Software Engineering student identity and mobile, backend and product-design interests.
 - GitHub: https://github.com/Anees040. Read software projects only; never consult old portfolio repositories.
 - Public software repositories: FitPilot, sukoon, EduVerse.
-- SportLynk is private/in development; user describes venue booking and competitive matchmaking. Its implementation and technologies have not been independently verified.
+- SportLynk is private/in development; the owner describes venue booking and competitive matchmaking. Its listed stack is owner-confirmed for public use, not independently source-verified. No production launch, users, customers, or metrics have been independently verified.
 - User describes Sukoon as completed; the public README also notes verification and hardening. Do not equate project completion with a production release.
 - Approved public contact: muhammadanees0511@gmail.com.
 - The owner explicitly approved the newly supplied public photograph for both identity positions and a separate supporting working illustration. Original upload bytes, source proportions and transparency are preserved; both root uploads remain untouched. Earlier approved illustration assets are retained as history. No new face or pose frames were generated, and the older private reference is not used by the site.

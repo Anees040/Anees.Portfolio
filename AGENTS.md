@@ -41,7 +41,7 @@ Read `PRODUCT.md`, `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATUS.md`, and `docs/
 ### Content truth
 
 - Public GitHub: `https://github.com/Anees040`. Consult FitPilot, sukoon, EduVerse only as relevant factual sources; never consult old portfolio repositories.
-- SportLynk is a private project in development. No production launch, tech stack, users, customers, downloads, or metrics have been independently verified.
+- SportLynk is private and in development. On 2026-12-25, the owner confirmed the technology stack in `knowledge/ask-anees/sportlynk.md` is accurate and approved for public use; treat it as owner-confirmed, not independently source-verified. No production launch, users, customers, downloads, metrics, or individual contribution details have been verified.
 - Email: `muhammadanees0511@gmail.com`, explicitly approved for public use.
 - Keep planned and built functionality distinct. Do not infer employment, certificates, degree completion, dates, impact metrics, or personal contribution details.
 - The owner approved `public/assets/character/anees-character-primary.png` and `anees-character-sheet.png` during Phase 2 completion. Their optimized derivatives are registered in `lib/character-assets.ts`; preserve originals and keep the private reference photograph unpublished. Use the architectural fallback when a scene has no valid asset. Independent facial states require matching aligned assets.
@@ -76,7 +76,7 @@ Read `PRODUCT.md`, `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATUS.md`, and `docs/
 
 ### Phase 3 integration guidance
 
-- Typed project narratives live in `lib/case-studies.ts`; the four `/work/[slug]` routes render server content. SportLynk remains a conceptual public study until private implementation evidence is approved.
+- Typed project narratives live in `lib/case-studies.ts`; the four `/work/[slug]` routes render server content. SportLynk's technology stack is owner-confirmed for public use, but its diagrams and feature completion remain conceptual unless separately evidenced.
 - Profile and date-optional journey data live in `lib/profile-content.ts`. No approved public photograph, resume or LinkedIn URL is registered. Missing owner input belongs in `docs/PERSONAL_CONTENT_NEEDED.md`, not visible filler.
 - The original portrait engine lives in `lib/particle-engine.ts`, with optional worker rendering in `lib/particle-worker.ts` and the lifecycle adapter in `components/portfolio/image-atomizer.tsx`. Preserve static image, low-core, touch, reduced-motion, worker-failure and hidden/offscreen fallbacks.
 - Native engineering/architecture disclosures and screenshot popovers work without JavaScript. The Concurrency Lab is a simplified local educational demonstration, not SportLynk's backend; its static reading alternative must remain.
