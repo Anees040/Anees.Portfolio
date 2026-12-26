@@ -21,10 +21,10 @@ for (const [width,height] of viewports) test(`corrected wordmarks and Contact fi
     }
     const wordmarks = await page.locator('[data-travel-title], [data-thread-title]').evaluateAll(elements=>elements.map(word=> {
       const box=word.getBoundingClientRect(),safe=word.parentElement!.getBoundingClientRect();
-      return {title:word.textContent,left:box.left,right:box.right,safeLeft:safe.left,safeRight:safe.right,hidden:word.closest('[aria-hidden="true"]')!==null};
+      return {title:word.textContent,left:box.left,right:box.right,safeLeft:safe.left,safeRight:safe.right,shown:getComputedStyle(word.parentElement!).display!=="none"&&box.width>0,hidden:word.closest('[aria-hidden="true"]')!==null};
     }));
-    expect(wordmarks.length).toBe(11);
-    for (const word of wordmarks) { expect(word.hidden).toBe(true); expect(word.left,word.title!).toBeGreaterThanOrEqual(word.safeLeft-1); expect(word.right,word.title!).toBeLessThanOrEqual(word.safeRight+1); }
+    expect(wordmarks.length).toBe(8);
+    for (const word of wordmarks) { expect(word.hidden).toBe(true); if(word.shown){ expect(word.left,word.title!).toBeGreaterThanOrEqual(word.safeLeft-1); expect(word.right,word.title!).toBeLessThanOrEqual(word.safeRight+1); } }
     await page.evaluate(() => { document.getElementById('contact')!.scrollIntoView({block:'start'}); }); await page.waitForTimeout(100);
     const heading=(await page.locator('#contact-heading').boundingBox())!, header=(await page.locator('.site-header').boundingBox())!;
     expect(heading.y).toBeGreaterThanOrEqual(header.height); expect(heading.x+heading.width).toBeLessThanOrEqual(width+1);

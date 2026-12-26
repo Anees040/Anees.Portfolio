@@ -132,6 +132,8 @@ for (const width of [1280, 1440, 1920]) {
     await page.mouse.wheel(0, 800);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(range.start + range.length + 100);
     await expect(page.locator("[data-work-stage]")).not.toHaveCSS("position", "fixed");
+    await expect(page.locator("#more-projects-heading")).toBeInViewport();
+    await page.locator("#engineering-heading").scrollIntoViewIfNeeded();
     await expect(page.locator("#engineering-heading")).toBeInViewport();
   });
 }

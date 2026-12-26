@@ -4,6 +4,7 @@ import { profile } from "@/lib/portfolio-content";
 import { profileContent } from "@/lib/profile-content";
 import { aboutCharacterAssets } from "@/lib/character-assets";
 import { AboutMotion } from "./about-motion";
+import { CareerFocus } from "./career-focus";
 import styles from "./about-work.module.css";
 
 export function About() {
@@ -16,6 +17,7 @@ export function About() {
             <h2 id="about-heading">About</h2>
             <p>The person behind the projects.</p>
           </header>
+          <CareerFocus />
           <div className={styles.aboutLayout}>
             <div className={styles.aboutCopy} data-about-copy>
               <p className={styles.aboutLead}>{profileContent.introduction}</p>

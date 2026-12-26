@@ -6,8 +6,8 @@ import { SceneBoundary } from "./scene-boundary";
 import { SectionLettering } from "./section-lettering";
 import styles from "./section-travel.module.css";
 
-export function SectionTravel({ id, title, variant, children, embedded = false }: {
-  id: string; title: string; variant: "about" | "work" | "engineering" | "journey" | "building" | "evidence" | "contact"; children: ReactNode; embedded?: boolean;
+export function SectionTravel({ id, title, variant, children }: {
+  id: string; title: string; variant: "about" | "work" | "engineering" | "journey" | "building" | "evidence" | "contact"; children: ReactNode;
 }) {
   const createScene = useCallback((root: HTMLElement): Omit<ScrollScene, "id" | "root"> => {
     const stage = root.querySelector<HTMLElement>("[data-travel-stage]")!;
@@ -29,7 +29,7 @@ export function SectionTravel({ id, title, variant, children, embedded = false }
   }, []);
   return <SceneBoundary id={`title-${id}`} createScene={createScene} className={`${styles.boundary} ${styles[variant]}`}>
     <div className={styles.stage} data-travel-stage>
-      {!embedded && <SectionLettering title={title} />}
+      <SectionLettering title={title} />
       {children}
     </div>
   </SceneBoundary>;

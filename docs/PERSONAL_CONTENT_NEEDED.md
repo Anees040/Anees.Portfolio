@@ -1,5 +1,21 @@
 # Personal content still needed
 
+## CV review and security remediation — 26 December 2026
+
+**CV (private, not yet linked).** A local `public/files/Muhammad-Anees-CV.pdf` (two pages, 303,368 bytes, untracked) is present. Its text was extracted and reviewed privately; no CV content is reproduced here or anywhere in the repository. It states the BS Software Engineering program at COMSATS University Islamabad (expected 2027) and the CodeAlpha Flutter App Development internship (virtual, task-based, July–August 2026) with the Flashcard Quiz task. Before `profileContent.resume` is set and the Hero/Contact Download CV actions appear, the owner must:
+
+- approve public distribution of the CV;
+- review the personal phone number and LinkedIn URL that the PDF contains (no CNIC, signature or residential address was detected);
+- confirm or remove the "500+ automated tests" claim and the GitHub Actions / CI-CD claim, neither of which is independently evidenced by the reviewed projects;
+- note that the CV does not mention the Cypress, Selenium or pytest suites now featured on the site, and was written before the three-direction career focus existed.
+
+A single CV is assumed; role-specific variants are not created. Until approval, `profileContent.resume` stays unset and neither the Hero nor Contact renders a download action. The PDF itself is not published by any link.
+
+**Security remediation for reviewed repositories (owner action).** While inspecting the public repositories on 25 December 2026 the following exposures were found. No credential values were copied into the portfolio, documentation or reports; the owner should rotate or remove them in the repositories:
+
+- `Anees040/Cypress_Automation`: hardcoded demo credentials in `cypress/e2e/signin.cy.js` (lines 17, 24), `cypress/e2e/signup.cy.js` (line 20) and `cypress/fixtures/credentials.json`; committed focused specs `it.only` in `cypress/e2e/cart.cy.js` (line 32), `cypress/e2e/signin.cy.js` (line 29) and `cypress/e2e/signup.cy.js` (line 12).
+- `Anees040/selenium-savvy-admin-tests`: hardcoded admin password in `test_savvy.py` (line 17).
+
 Phase 6 update, 23 November 2026: approved current information is organized in 13 editable files under `knowledge/ask-anees/`. Fuller biography, academic results/dates/coursework, actual internship tasks, project/team contribution details, verified certificates, resume and LinkedIn remain owner inputs. Approve each addition for public use, replace obsolete unavailable-status sentences, run `npm run ask-anees:index`, then redeploy the Worker. Availability shortcuts derive from the indexed documents so newly verified details can be incorporated without changing the assistant architecture. See `ASK_ANEES_SETUP.md`.
 
 Phase 5 update, 22 November 2026: the user will provide internship and individual team-task details later. Existing approved case-study roles are reused without expanding responsibilities. No final approved CV, LinkedIn URL, education dates/results or credentials are registered. `#certificates` now has the expressly requested compact empty state. Add an approved record to `credentials` in `lib/profile-content.ts` and its real image/document under `public`; the renderer already supports issuer, issue/optional expiry date, optional ID/description and verification URL. No sample cards ship.

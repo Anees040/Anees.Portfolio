@@ -20,7 +20,7 @@ export default function Home() {
       <main id="main-content" tabIndex={-1}>
         <Hero />
         <SectionTravel id="about" title="ABOUT" variant="about"><About /></SectionTravel>
-        <SectionTravel id="work" title="SELECTED WORK" variant="work" embedded><SelectedWork /></SectionTravel>
+        <SectionTravel id="work" title="SELECTED WORK" variant="work"><SelectedWork /></SectionTravel>
         <SectionTravel id="engineering" title="ENGINEERING" variant="engineering"><Engineering /></SectionTravel>
         <SectionTravel id="journey" title="MY JOURNEY" variant="journey"><BuildTrail /></SectionTravel>
         <SectionTravel id="building" title="ALWAYS BUILDING" variant="building"><Playground /></SectionTravel>

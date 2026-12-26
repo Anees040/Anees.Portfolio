@@ -1,5 +1,34 @@
 # Verified content and asset sources
 
+## Additional repository review — 25 December 2026
+
+Twelve public GitHub repositories were cloned to a temporary directory outside the repository and read at source level on 25 December 2026 before any were added to the portfolio. README claims were not published without source inspection. The curated set is **7 main projects** in `lib/additional-projects.ts` plus **4 supporting coursework projects** in its compact secondary list, which keeps the featured portfolio at 7–10 meaningful projects per the revamp brief. `codealpha_FitnessTrackerApp` was inspected and rejected: its scope duplicates FitPilot, so it is not presented as a separate project.
+
+| Repository | Portfolio entry | Status label | Evidence actually reviewed | Public claim boundary |
+| --- | --- | --- | --- | --- |
+| `smart-campus-api-SP23-BSE-030` | Smart Campus Service Request API (main) | Academic lab project | Express/Mongoose models, JWT middleware, role checks, one-step request lifecycle helpers, status/category filters and pagination, Jest + Supertest tests against `mongodb-memory-server` | Academic lab API; no deployment, users or production claims |
+| `CareSchedule` | CareSchedule (main) | Public prototype | Express controllers/routes, Mongoose models, JWT auth, role-gated admin access, React client | Public prototype; no live deployment or user claims |
+| `DevInterview` | DevInterview (main) | In development | Flutter/Riverpod client, Node/Express/PostgreSQL routes, five Flutter unit tests for fluency, gym, mock and readiness logic; project document notes manual on-device voice testing and deployment | In development; transcription and scoring integrations described as service boundaries, not verified production behavior |
+| `weather-forecast-pk` | Weather Forecast PK (main) | Personal project | Flutter/Dart, Provider, Dio OpenWeatherMap client, saved cities and theme, repository `screenshots/` | Personal project; screenshots are the repository's own app captures |
+| `codealpha_FlashcardQuizApp` | Flashcard Quiz App (main) | Internship task | Flutter/Provider, SharedPreferences decks, study mode, widget tests, repository `screenshots/` | CodeAlpha virtual internship task (July–August 2026, per CV); no completion certificate claim |
+| `Cypress_Automation` | Cypress Automation (main) | Academic lab project | Cypress specs for auth, search, filters and cart; inline `cy.intercept` mocks/spies, fixtures and assertions | Academic lab suite; no pass rate or coverage percentage published |
+| `selenium-savvy-admin-tests` | Selenium Savvy Admin Tests (main) | Academic lab project | Python/pytest + Selenium helpers, explicit waits, login and validation, student/class/fee workflows, eight test functions including cleanup logout | Academic lab suite; no pass rate published |
+| `Savvy-AdminPanel` | Savvy Admin Panel (supporting) | Supporting full-stack coursework | Next.js + Firebase admin panel | Supporting entry only; no production claim |
+| `AST_LabMid_Automation` | AST LabMid Automation (supporting) | Academic lab project | Selenium WebDriver + pytest, explicit waits, alerts, windows, file upload and dynamic loading; 15 tests | Supporting entry only |
+| `Selenium_LabTask` | Selenium LabTask (supporting) | Academic lab project | README documents Puppeteer (Node.js); repository also contains Java + Selenium | Described as Puppeteer and Java/Selenium, matching the mixed repository |
+| `simple-flask-app` | simple-flask-app (supporting) | Supporting DevOps coursework | Flask app, Dockerfile, Jenkins Multibranch Pipeline; test stage is a curl smoke check | Supporting entry only; no production deployment claim |
+
+Screenshot provenance (byte-identical copies from the repositories' own `screenshots/` directories, unmodified):
+
+| Portfolio asset | Source | Dimensions |
+| --- | --- | --- |
+| `public/projects/more/weather-forecast-pk.png` | `weather-forecast-pk/screenshots/weather.png` | 397×874 |
+| `public/projects/more/weather-settings.png` | `weather-forecast-pk/screenshots/settings.png` | 389×878 |
+| `public/projects/more/flashcard-decks.png` | `codealpha_FlashcardQuizApp/screenshots/02_deck_list.png` | 382×864 |
+| `public/projects/more/flashcard-study.png` | `codealpha_FlashcardQuizApp/screenshots/04_study_question.png` | 387×865 |
+
+The four flagship studies (SportLynk, FitPilot, Sukoon, EduVerse) remain unchanged in status and scope. No repository was inspected for, or contributes, employment history, client work, user counts, downloads, revenue or test pass rates. No hardcoded test credentials from any reviewed repository were copied into the portfolio; the affected files are listed for owner remediation in `PERSONAL_CONTENT_NEEDED.md`.
+
 ## SportLynk technology disclosure — 25 December 2026
 
 The owner confirmed that the exact technology stack listed in `knowledge/ask-anees/sportlynk.md` is accurate and approved for public use: Flutter; React/Vite; Node.js/Express and Socket.IO; Supabase PostgreSQL; Python/FastAPI; Cloudinary; Firebase Cloud Messaging; TextBee; and Mapbox. This is owner-confirmed information, not an independent review of the private repository. SportLynk remains in development and not launched; individual contributions, production deployment, users, customers and outcomes remain unverified.

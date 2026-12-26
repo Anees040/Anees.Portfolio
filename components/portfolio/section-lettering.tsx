@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import styles from "./section-travel.module.css";
 
-export function SectionLettering({ title, embedded = false, thread = false }: { title: string; embedded?: boolean; thread?: boolean }) {
+export function SectionLettering({ title, thread = false }: { title: string; thread?: boolean }) {
   const container = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const clip = container.current, word = clip?.querySelector<HTMLElement>("span");
@@ -38,5 +38,5 @@ export function SectionLettering({ title, embedded = false, thread = false }: { 
       window.visualViewport?.removeEventListener("resize", fonts);
     };
   }, [title]);
-  return <div ref={container} className={`${styles.clip} ${embedded ? styles.embeddedClip : ""} ${thread ? styles.threadClip : ""}`} aria-hidden="true"><span className={`${styles.title} ${embedded ? styles.embeddedTitle : ""}`} style={{ "--wordmark-divisor": Math.max(1, title.length * .62) } as CSSProperties} data-travel-title={!thread ? "" : undefined} data-thread-title={thread ? "" : undefined}>{title}</span></div>;
+  return <div ref={container} className={`${styles.clip} ${thread ? styles.threadClip : ""}`} aria-hidden="true"><span className={styles.title} style={{ "--wordmark-divisor": Math.max(1, title.length * .62) } as CSSProperties} data-travel-title={!thread ? "" : undefined} data-thread-title={thread ? "" : undefined}>{title}</span></div>;
 }

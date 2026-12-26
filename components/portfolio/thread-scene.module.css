@@ -13,7 +13,7 @@
 .boundary[data-scene-mode="pinned"] .signal, .boundary[data-scene-mode="scrolling"] .signal { display: block; }
 .boundary[data-scene-mode="scrolling"] .cursor { display: block; }
 .boundary[data-scene-mode="scrolling"] .station { display: block; }
-.boundary .chapter[data-thread-current="true"] .ordinal { background: var(--color-art-solid); color: var(--color-bg-page); }
+.boundary .chapter[data-thread-current="true"] .ordinal { background: var(--color-accent-solid); color: var(--color-bg-page); }
 .artifact [data-thread-draw] { stroke: var(--thread-detail); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; vector-effect: non-scaling-stroke; }
 .artifact [class~="thread-routines"] > div > div { inline-size: 30%; }
 .artifact [class~="thread-routines"] > div > div:nth-child(3) { padding-block-start: 3rem; }
@@ -104,7 +104,7 @@
 .boundary[data-scene-mode="failed"] .chapter { grid-area: auto; padding-block: 2rem; }
 .boundary[data-scene-mode="failed"] .plane, .boundary[data-scene-mode="failed"] .copy, .boundary[data-scene-mode="failed"] .artifact, .boundary[data-scene-mode="failed"] .annotation { visibility: visible; transform: none !important; opacity: 1 !important; }
 .boundary[data-scene-mode="failed"] .meter, .boundary[data-scene-mode="failed"] .station, .boundary[data-scene-mode="failed"] .cursor { display: none; }
-.chapter:target .ordinal { background: var(--color-art-solid); color: var(--color-bg-page); }
+.chapter:target .ordinal { background: var(--color-accent-solid); color: var(--color-bg-page); }
 @container (max-width: 58rem) {
   .chapterContent { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .boundary .artifact { max-inline-size: 34rem; }

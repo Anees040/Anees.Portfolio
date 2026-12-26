@@ -8,7 +8,8 @@
 .status strong { display: block; font: 400 clamp(1.65rem, 2.8vw, 2.5rem)/1.15 var(--font-instrument-serif), serif; }
 .status span { display: block; margin-block-start: .75rem; color: var(--color-text-inverse-muted); font-size: var(--type-small); max-inline-size: 46ch; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-block-start: 1rem; }
-.actions button { background: transparent; color: var(--color-text-inverse); display: inline-flex; align-items: center; gap: .65rem; border: 0; border-block-end: 1px solid var(--color-border-inverse); min-block-size: 44px; padding: .5rem 0; font-size: var(--type-small); cursor: pointer; }
+.actions button { background: transparent; color: var(--color-text-inverse); display: inline-flex; align-items: center; gap: .65rem; border: 0; border-radius: 0; border-block-end: 1px solid var(--color-border-inverse); min-block-size: 44px; padding: .5rem 0; font-size: var(--type-small); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.actions button:active:not(:disabled) { color: var(--color-detail); }
 .actions button:disabled { opacity: .5; cursor: default; }
 .boardFolio { min-inline-size: 0; align-self: center; inline-size: 100%; max-inline-size: 32rem; justify-self: center; container-type: inline-size; }
 .boardLabels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; align-items: center; font-size: var(--type-caption); padding-block: .85rem; color: var(--color-text-inverse-muted); }
@@ -18,7 +19,8 @@
 .experiment[data-circuit-complete="true"] .endPoint { background: var(--color-detail); }
 .boardFrame { position: relative; isolation: isolate; }
 .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--color-border-inverse); }
-.tile { position: relative; aspect-ratio: 1; padding: 0; min-inline-size: 0; border: 1px solid color-mix(in srgb, var(--color-border-inverse) 45%, transparent); background: var(--color-bg-inverse); color: var(--color-art-solid); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.tile { position: relative; aspect-ratio: 1; padding: 0; min-inline-size: 0; border: 1px solid color-mix(in srgb, var(--color-border-inverse) 45%, transparent); border-radius: 0; appearance: none; -webkit-appearance: none; background: var(--color-bg-inverse); color: var(--color-art-solid); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.tile:active:not(:disabled) { background: color-mix(in srgb, var(--color-bg-inverse) 82%, var(--color-art-solid)); }
 .tile svg { display: block; inline-size: 100%; block-size: 100%; }
 .tile g { transform-origin: 50px 50px; transition: transform var(--duration-feedback) var(--ease-out); }
 .board[data-instant="true"] .tile g { transition: none; }
@@ -28,6 +30,7 @@
 .tile[data-powered="true"] circle { fill: var(--color-circuit-path); opacity: 1; }
 .tile[data-powered="true"] { background: color-mix(in srgb, var(--color-bg-inverse) 90%, var(--color-art-solid)); }
 .tile:focus-visible { z-index: 3; outline: 2px solid var(--color-detail); outline-offset: -5px; }
+.tile:focus:not(:focus-visible) { outline: none; }
 .tile:disabled { cursor: default; }
 .tileCoordinate { position: absolute; inset-block-start: .5rem; inset-inline-start: .5rem; color: var(--color-text-inverse-muted); opacity: .65; font-size: var(--type-caption); pointer-events: none; }
 .checkpoint { position: absolute; inset-inline: .15rem; inset-block-end: .25rem; font-size: var(--type-caption); color: var(--color-text-inverse-muted); pointer-events: none; }

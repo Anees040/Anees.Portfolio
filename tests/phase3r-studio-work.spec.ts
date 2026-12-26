@@ -159,6 +159,8 @@ test("one measured finite pin has four reading holds, distinct planes and determ
   await expect(workScene(page)).toHaveAttribute("data-work-project", "sportlynk");
   await seekWork(page, 1.2);
   await expect(page.locator("[data-work-stage]")).not.toHaveCSS("position", "fixed");
+  await expect(page.locator("#more-projects-heading")).toBeInViewport();
+  await page.locator("#engineering-heading").scrollIntoViewIfNeeded();
   await expect(page.locator("#engineering-heading")).toBeInViewport();
   expect(errors).toEqual([]);
 });

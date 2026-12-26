@@ -42,7 +42,7 @@
 .copper-cosmos .cosmos-atomizer [class~="character-animation"] { inset: 0; }
 .cosmos-atomizer [class~="character-frame"], .cosmos-atomizer [class~="character-picture"] { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
 .cosmos-atomizer [class~="character-portrait"] { position: absolute; inset: 6% 11% auto; inline-size: 78%; block-size: auto; aspect-ratio: 1268 / 1240; object-fit: contain; object-position: center top; clip-path: ellipse(50% 50% at 50% 50%); transition: none; }
-.cosmos-atomizer [class~="particle-canvas"] { inset: 6% 11% auto; inline-size: 78%; block-size: auto; transition: none; }
+.cosmos-atomizer [class~="particle-canvas"] { inset: 6% 11% auto; inline-size: 78%; block-size: auto; background: transparent; clip-path: ellipse(50% 50% at 50% 50%); transition: none; }
 .copper-cosmos .cosmos-atomizer [class~="portrait-replay"] { display: inline-flex; inset-inline-start: 50%; transform: translateX(-50%); inset-block-end: 0; white-space: nowrap; background: transparent; color: var(--color-text-inverse-muted); border-color: color-mix(in srgb, var(--color-art-line) 30%, transparent); font-size: var(--type-caption); }
 .cosmos-atomizer[data-particle-phase="forming"] [class~="portrait-replay"] { color: var(--color-text-inverse); }
 .copper-cosmos a:focus-visible, .copper-cosmos button:focus-visible { outline-color: var(--color-detail); }
@@ -76,7 +76,7 @@
   .copper-cosmos [class~="hero-grid"] { padding-block: 1.5rem 0.25rem; }
   .copper-cosmos h1 { font-size: min(clamp(3.35rem, 13.5vw, 5rem), calc(100cqi / 4.9)); max-inline-size: 13ch; }
   .copper-cosmos [class~="hero-greeting"] { margin-block-end: 1.25rem; }
-  .copper-cosmos [class~="hero-introduction"] { font-size: var(--type-small); margin-block-start: 1.25rem; }
+  .copper-cosmos [class~="hero-introduction"] { font-size: 1.0625rem; line-height: 1.65; margin-block-start: 1.25rem; }
   .copper-cosmos [class~="hero-actions"] { gap: 0.5rem 1.2rem; margin-block-start: 1.25rem; }
   .copper-cosmos .cosmos-scene [class~="pointer-scene"] { block-size: calc(100cqi * 1.32 + 3rem); }
   .cosmos-caption { flex-wrap: wrap; gap: 0 0.75rem; }

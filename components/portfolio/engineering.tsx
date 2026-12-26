@@ -4,6 +4,7 @@ import { engineeringAreas } from "@/lib/profile-content";
 import { EngineeringDiagram } from "./engineering-diagram";
 import { EngineeringMotion } from "./engineering-motion";
 import { TechnicalSkills } from "./technical-skills";
+import { QualityEngineering } from "./quality-engineering";
 
 export function Engineering() {
   return <section id="engineering" tabIndex={-1} className="engineering-section" aria-labelledby="engineering-heading"><div className="site-shell">
@@ -13,5 +14,6 @@ export function Engineering() {
       <div className="engineering-answer"><h3>{area.question}</h3><EngineeringDiagram topic={area.id} /><div className="engineering-flow" aria-label="Conceptual responsibility flow">{area.flow.map((step, i) => <span key={step}>{step}{i < area.flow.length - 1 && <ArrowRight size={18} aria-hidden="true" />}</span>)}</div><p>{area.body}</p><div className="engineering-projects">{area.projects.map(project => <Link href={`/work/${project.slug}`} key={project.slug}>{project.name}<ArrowUpRight size={17} aria-hidden="true" /></Link>)}{area.id === "problem" && <a href="#playground">Try the lab<ArrowUpRight size={17} aria-hidden="true" /></a>}</div></div>
     </details>)}</div></EngineeringMotion>
     <TechnicalSkills />
+    <QualityEngineering />
   </div></section>;
 }

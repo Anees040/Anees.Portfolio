@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { profile } from "@/lib/portfolio-content";
+import { profileContent } from "@/lib/profile-content";
 import { CharacterScene } from "./character-scene";
 import { HeroEntrance } from "./motion";
 import { HeroAmbient } from "./hero-ambient";
@@ -15,7 +16,7 @@ export function Hero() {
           <p data-entrance="0" className="hero-greeting">Muhammad Anees <span>Software developer</span></p>
           <h1 id="hero-heading"><span data-entrance="1" className="hero-line">Thoughtful</span>{" "}<span data-entrance="2" className="hero-line">software.</span>{" "}<span data-entrance="3" className="hero-line"><em>A human</em></span>{" "}<span data-entrance="4" className="hero-line"><em>perspective.</em></span></h1>
           <p data-entrance="5" className="hero-introduction">{profile.introduction}</p>
-          <div data-entrance="6" className="hero-actions"><a className="button button-primary" href="#work">Explore my work <ArrowUpRight size={18} strokeWidth={1.6} aria-hidden="true" /></a><a className="button button-text" href="#about">Get to know me <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" /></a></div>
+          <div data-entrance="6" className="hero-actions"><a className="button button-primary" href="#work">Explore my work <ArrowUpRight size={18} strokeWidth={1.6} aria-hidden="true" /></a><a className="button button-text" href="#about">Get to know me <ArrowRight size={18} strokeWidth={1.6} aria-hidden="true" /></a>{profileContent.resume && <a className="button button-text" href={profileContent.resume.href} download><span>{profileContent.resume.label}</span><ArrowDown size={18} strokeWidth={1.6} aria-hidden="true" /></a>}</div>
           <a data-entrance="7" className="current-project" href="#sportlynk"><span className="status-dot" aria-hidden="true" /><span>Currently building <strong>SportLynk</strong></span><ArrowRight size={15} aria-hidden="true" /></a>
         </div>
         <div className="hero-artwork"><CharacterScene /></div>

@@ -4,11 +4,11 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { caseStudies, type CaseStudy, type StoryImage } from "@/lib/case-studies";
 import { profile, projects } from "@/lib/portfolio-content";
 import { ProjectArtifact } from "./project-artifact";
+import { AdditionalProjects } from "./additional-projects";
 import { ProjectJourney } from "./project-journey";
 import { WorkspaceInteraction } from "./workspace-interaction";
 import { WorkspaceScene } from "./workspace-scene";
 import { TextLink } from "./text-link";
-import { SectionLettering } from "./section-lettering";
 import styles from "./about-work.module.css";
 
 export function SportLynkPreview() {
@@ -52,7 +52,7 @@ export function SelectedWork() {
             <fieldset className={styles.viewControls}><legend className="visually-hidden">Choose a work perspective</legend>{[{ id: "projects", name: "Projects" }, { id: "notes", name: "Engineering Notes" }, { id: "log", name: "Build Log" }].map((view, index) => <label key={view.id}><input type="radio" name="work-perspective" value={view.id} defaultChecked={index === 0} /><span>{view.name}</span></label>)}</fieldset>
           </div>
           <div className={styles.workDeck} data-work-deck>{caseStudies.map((study, index) => <article id={study.slug} className={styles.projectChapter} data-work-panel data-project={study.slug} aria-labelledby={`${study.slug}-heading`} tabIndex={-1} key={study.slug}>
-            <div className={styles.projectPlane} data-work-plane aria-hidden="true"><SectionLettering title="SELECTED WORK" embedded /></div>
+            <div className={styles.projectPlane} data-work-plane aria-hidden="true" />
             <div className={styles.chapterContent} data-work-content>
               <div className={styles.projectCopy} data-work-copy>
                 <div className={styles.projectTitleLine}><span className={styles.projectNumber} aria-label={`Project ${index + 1} of 4`}>0{index + 1}</span><div className={styles.titleClip}><h3 id={`${study.slug}-heading`} data-work-title translate="no">{study.name}</h3></div></div>
@@ -68,5 +68,6 @@ export function SelectedWork() {
         </div>
       </WorkspaceInteraction>
     </ProjectJourney>
+    <AdditionalProjects />
   </section>;
 }
