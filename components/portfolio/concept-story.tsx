@@ -2,11 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { type CSSProperties, useLayoutEffect, useRef } from "react";
+import { Download } from "lucide-react";
+import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { additionalProjects } from "@/lib/additional-projects";
 import { flagshipProjects } from "@/lib/flagship-projects";
-import { credentials, engineeringThemes } from "@/lib/profile-content";
+import { credentials, engineeringThemes, profileContent } from "@/lib/profile-content";
+import { sportlynkScreenshots } from "@/lib/sportlynk-screenshots";
 import styles from "./concept-story.module.css";
+import { ScreenshotLightbox, SportLynkScreenshotExplorer } from "./screenshot-viewer";
 
 const STORY_DURATION = 93;
 const HERO_START = -1;
@@ -15,17 +18,17 @@ const HERO_SETTLED = 4.2;
 const STORY_SCROLL_SPAN = STORY_DURATION - 1 - HERO_SETTLED;
 const ABOUT_START = 6;
 const ABOUT_END = 13;
-const FITPILOT_START = 13;
-const FITPILOT_END = 19;
+const SPORTLYNK_START = 13;
+const SPORTLYNK_END = 17.5;
+const FITPILOT_START = 17.5;
+const FITPILOT_END = 23.5;
 const FITPILOT_ASPECT = 600 / 1367;
-const SUKOON_START = 19;
-const SUKOON_END = 25;
+const SUKOON_START = 23.5;
+const SUKOON_END = 29.5;
 const SUKOON_ASPECT = 439 / 1000;
-const EDUVERSE_START = 25;
-const EDUVERSE_END = 31.5;
+const EDUVERSE_START = 29.5;
+const EDUVERSE_END = 36;
 const EDUVERSE_ASPECT = 395 / 869;
-const SPORTLYNK_START = 31.5;
-const SPORTLYNK_END = 36;
 const MORE_START = 36;
 const MORE_END = 41;
 const ENGINEERING_START = 41;
@@ -40,6 +43,10 @@ const CONTACT_START = 83;
 const CONTACT_END = 99;
 const TWO_PI = Math.PI * 2;
 const CONTACT_EMAIL = "muhammadanees0511@gmail.com";
+const GITHUB_URL = "https://github.com/Anees040";
+const LINKEDIN_URL = profileContent.linkedin ?? "https://www.linkedin.com/in/muhammadanees511/";
+const RESUME_HREF = profileContent.resume?.href ?? "/files/Muhammad-Anees-CV.pdf";
+const RESUME_LABEL = profileContent.resume?.label ?? "Download Resume";
 
 const ABOUT_ROLES = [
   {
@@ -66,41 +73,43 @@ const ABOUT_ROLES = [
 
 const NAV_ITEMS = [
   { id: "home", label: "Home", at: 3, activeAt: 0 },
-  { id: "about", label: "About", at: 10, activeAt: 6 },
+  { id: "about", label: "About", at: 7.4, activeAt: 6 },
   { id: "work", label: "Work", at: 16, activeAt: 13 },
   { id: "engineering", label: "Engineering", at: 44, activeAt: 41 },
   { id: "journey", label: "Journey", at: 55, activeAt: 48 },
+  { id: "proof", label: "Evidence", at: 72, activeAt: 70 },
   { id: "ask", label: "Ask", at: 79, activeAt: 74 },
   { id: "contact", label: "Contact", at: 87, activeAt: 83 },
 ] as const;
 
 const LEGACY_ANCHORS = [
+  { id: "sportlynk", at: SPORTLYNK_START },
   { id: "fitpilot", at: FITPILOT_START },
   { id: "sukoon", at: SUKOON_START },
   { id: "eduverse", at: EDUVERSE_START },
-  { id: "sportlynk", at: SPORTLYNK_START },
   { id: "building", at: ENGINEERING_START },
   { id: "playground", at: ENGINEERING_START },
   { id: "certificates", at: PROOF_START },
 ] as const;
 
 const HERO_ORBITS = [
-  { rx: 0.74, ry: 0.62, rotation: -0.16, speed: 0.12, direction: 1 },
-  { rx: 0.82, ry: 0.68, rotation: 0.05, speed: 0.095, direction: -1 },
-  { rx: 0.9, ry: 0.76, rotation: 0.22, speed: 0.075, direction: 1 },
+  { rx: 0.74, ry: 0.62, rotation: -0.16, speed: 0.115, direction: 1 },
+  { rx: 0.82, ry: 0.68, rotation: 0.05, speed: 0.09, direction: -1 },
+  { rx: 0.9, ry: 0.76, rotation: 0.22, speed: 0.072, direction: 1 },
 ] as const;
 
 const HERO_TOOLS = [
-  { name: "Flutter", icon: "/brand/flutter.svg", orbit: 2, phase: -0.55 },
-  { name: "Dart", icon: "/brand/dart.svg", orbit: 1, phase: 1.15 },
-  { name: "Node.js", icon: "/brand/nodejs.svg", orbit: 0, phase: 2.35 },
-  { name: "PostgreSQL", icon: "/brand/postgresql.svg", orbit: 2, phase: 2.65 },
-  { name: "Firebase", icon: "/brand/firebase.svg", orbit: 1, phase: 4.25 },
-  { name: "GitHub", icon: "/brand/github.svg", orbit: 0, phase: 5.55 },
+  { name: "Flutter", icon: "/brand/flutter.svg", orbit: 2, phase: 0.4, brand: null },
+  { name: "Dart", icon: "/brand/dart.svg", orbit: 1, phase: 0.9, brand: null },
+  { name: "Node.js", icon: "/brand/nodejs.svg", orbit: 0, phase: 0.2, brand: null },
+  { name: "PostgreSQL", icon: "/brand/postgresql.svg", orbit: 2, phase: 3.5, brand: null },
+  { name: "Firebase", icon: "/brand/firebase.svg", orbit: 1, phase: 3.9, brand: null },
+  { name: "GitHub", icon: "/brand/github.svg", orbit: 0, phase: 2.5, brand: "github" },
+  { name: "LinkedIn", icon: "/brand/linkedin-glyph.svg", orbit: 0, phase: 4.8, brand: "linkedin" },
 ] as const;
 
 const SPORTLYNK_PROJECT = flagshipProjects.find(project => project.slug === "sportlynk");
-const SPORTLYNK_SCREENSHOTS = SPORTLYNK_PROJECT?.images ?? [];
+const SPORTLYNK_FAN_SCREENS = sportlynkScreenshots.slice(0, 3);
 const MORE_PROJECTS = additionalProjects;
 const MORE_PROJECT_COUNT = MORE_PROJECTS.length;
 const MORE_PROJECT_NOTES: Record<string, string> = {
@@ -167,13 +176,6 @@ const JOURNEY_MILESTONES: ReadonlyArray<{
     icon: "book",
   },
   {
-    title: "COMSATS University Islamabad",
-    label: "BS Software Engineering · 2023–2027 · In progress",
-    category: "education",
-    icon: "building",
-    color: "#8a5a44",
-  },
-  {
     title: "CodeAlpha",
     label: "Flutter App Development Internship · July–August 2026",
     category: "internship",
@@ -191,6 +193,13 @@ const JOURNEY_MILESTONES: ReadonlyArray<{
     label: "Final-year team project · In development",
     category: "project",
     icon: "goal",
+  },
+  {
+    title: "COMSATS University Islamabad",
+    label: "BS Software Engineering · 2023–2027 · In Progress",
+    category: "education",
+    icon: "building",
+    color: "#8a5a44",
   },
 ];
 
@@ -213,48 +222,74 @@ const FITPILOT_SCREENS = [
   {
     label: "Today",
     src: "/projects/fitpilot-today.jpg",
+    width: 1080,
+    height: 2460,
     alt: "FitPilot Today screen showing food logging, a calorie range and activity planning.",
   },
   {
     label: "Food log",
     src: "/projects/stories/fitpilot-log.webp",
+    width: 600,
+    height: 1367,
     alt: "FitPilot food logging screen with catalog entries and search.",
   },
   {
     label: "Burn plan",
     src: "/projects/stories/fitpilot-plan.webp",
+    width: 600,
+    height: 1367,
     alt: "FitPilot burn plan with activity options and estimated minutes.",
   },
   {
     label: "Programs",
     src: "/projects/stories/fitpilot-programs.webp",
+    width: 600,
+    height: 1367,
     alt: "FitPilot workout programs screen for building a training routine.",
   },
 ] as const;
 
 const SUKOON_SCREENS = [
   {
+    label: "Home",
     src: "/projects/sukoon-home.jpeg",
+    width: 702,
+    height: 1600,
     alt: "Sukoon home screen with the next prayer, daily prayer times and automatic silent-mode controls.",
   },
   {
+    label: "Tracker",
     src: "/projects/stories/sukoon-tracker.webp",
+    width: 600,
+    height: 1368,
     alt: "Sukoon prayer tracker with daily tracking and a calendar.",
   },
   {
+    label: "Qibla",
     src: "/projects/stories/sukoon-qibla.webp",
+    width: 600,
+    height: 1368,
     alt: "Sukoon Qibla direction screen with a compass.",
   },
   {
+    label: "Cities",
     src: "/projects/stories/sukoon-city.jpg",
+    width: 439,
+    height: 1000,
     alt: "Sukoon prayer times city search with Pakistani cities in English and Urdu.",
   },
   {
+    label: "Settings",
     src: "/projects/stories/sukoon-settings.jpg",
+    width: 439,
+    height: 1000,
     alt: "Sukoon auto-silent duration, jamaat delay and prayer calculation settings.",
   },
   {
+    label: "Permissions",
     src: "/projects/stories/sukoon-permissions.webp",
+    width: 600,
+    height: 1368,
     alt: "Sukoon permission screen explaining Do Not Disturb, alarms and notification access.",
   },
 ] as const;
@@ -264,10 +299,14 @@ const EDUVERSE_ROLES = [
     label: "Student",
     front: {
       src: "/projects/stories/eduverse-course.webp",
+      width: 395,
+      height: 869,
       alt: "EduVerse student course detail showing video lessons, progress and assessments.",
     },
     back: {
       src: "/projects/stories/eduverse-assignments.jpg",
+      width: 391,
+      height: 869,
       alt: "EduVerse student assignments list with pending and graded work.",
     },
   },
@@ -275,10 +314,14 @@ const EDUVERSE_ROLES = [
     label: "Teacher",
     front: {
       src: "/projects/stories/eduverse-teacher.webp",
+      width: 395,
+      height: 869,
       alt: "EduVerse teacher home screen with course and student totals and AI learning tools.",
     },
     back: {
       src: "/projects/stories/eduverse-revenue.jpg",
+      width: 390,
+      height: 866,
       alt: "EduVerse revenue dashboard showing lifetime revenue, enrollments and course performance.",
     },
   },
@@ -286,14 +329,30 @@ const EDUVERSE_ROLES = [
     label: "Admin",
     front: {
       src: "/projects/stories/eduverse-analytics.jpg",
+      width: 383,
+      height: 869,
       alt: "EduVerse admin analytics screen with platform revenue and content insights.",
     },
     back: {
       src: "/projects/stories/eduverse-users.jpg",
+      width: 388,
+      height: 861,
       alt: "EduVerse admin user management screen listing students and teachers.",
     },
   },
 ] as const;
+
+const EDUVERSE_ALL_SCREENS = [
+  { ...EDUVERSE_ROLES[0].front, caption: "Student · Course" },
+  { ...EDUVERSE_ROLES[0].back, caption: "Student · Assignments" },
+  { ...EDUVERSE_ROLES[1].front, caption: "Teacher · Home" },
+  { ...EDUVERSE_ROLES[1].back, caption: "Teacher · Revenue" },
+  { ...EDUVERSE_ROLES[2].front, caption: "Admin · Analytics" },
+  { ...EDUVERSE_ROLES[2].back, caption: "Admin · Users" },
+] as const;
+
+const FITPILOT_VIEWER = FITPILOT_SCREENS.map(screen => ({ ...screen, caption: screen.label }));
+const SUKOON_VIEWER = SUKOON_SCREENS.map(screen => ({ ...screen, caption: screen.label }));
 
 type Particle = {
   x: number;
@@ -387,6 +446,7 @@ type EduverseRoleLayout = {
   z: number;
   ry: number;
   rz: number;
+  scale: number;
   opacity: number;
   front: boolean;
   labelX: number;
@@ -450,6 +510,9 @@ type JourneyLayout = {
   pos: number;
   activeIndex: number;
   moving: boolean;
+  phase: number;
+  stride: number;
+  lean: number;
   cx: number;
   cy: number;
   r: number;
@@ -461,6 +524,10 @@ const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 const smooth = (value: number) => {
   const x = clamp01(value);
   return x * x * (3 - 2 * x);
+};
+const smoother = (value: number) => {
+  const x = clamp01(value);
+  return x * x * x * (x * (x * 6 - 15) + 10);
 };
 const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
 
@@ -490,8 +557,21 @@ function anchorTop(at: number) {
 }
 
 export function ConceptStory() {
+  const [fitSelected, setFitSelected] = useState(1);
+  const [fitLightbox, setFitLightbox] = useState<number | null>(null);
+  const [sukoonLightbox, setSukoonLightbox] = useState<number | null>(null);
+  const [eduverseLightbox, setEduverseLightbox] = useState<{ index: number; back: boolean } | null>(null);
+  const [sportFanSelected, setSportFanSelected] = useState(2);
+  const [sportLightbox, setSportLightbox] = useState<number | null>(null);
+  const [sportExplorerOpen, setSportExplorerOpen] = useState(false);
+  const fitSelectedRef = useRef(1);
+  const sukoonFrontRef = useRef(0);
+  const eduverseFrontRef = useRef<{ index: number; back: boolean }>({ index: 1, back: false });
   const rootRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const mobileMenuRef = useRef<HTMLDetailsElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLElement>(null);
+  const mobileCurrentRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heroSceneRef = useRef<HTMLElement>(null);
   const heroCopyRef = useRef<HTMLDivElement>(null);
@@ -541,14 +621,21 @@ export function ConceptStory() {
   const contactFlapRef = useRef<HTMLDivElement>(null);
   const aboutSceneRef = useRef<HTMLElement>(null);
   const aboutCopyRef = useRef<HTMLDivElement>(null);
+  const aboutStageRef = useRef<HTMLDivElement>(null);
   const aboutCardRef = useRef<HTMLDivElement>(null);
-  const aboutRoleTitleRef = useRef<HTMLElement>(null);
+  const aboutProgressRef = useRef<HTMLSpanElement>(null);
+  const aboutRoleIndexRef = useRef<HTMLSpanElement>(null);
+  const aboutRoleBodyRef = useRef<HTMLDivElement>(null);
+  const aboutRoleTitleRef = useRef<HTMLHeadingElement>(null);
   const aboutRoleDescriptionRef = useRef<HTMLParagraphElement>(null);
   const aboutRoleTagsRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
     const nav = navRef.current;
+    const mobileMenu = mobileMenuRef.current;
+    const mobileMenuButton = mobileMenuButtonRef.current;
+    const mobileCurrent = mobileCurrentRef.current;
     const canvas = canvasRef.current;
     const heroScene = heroSceneRef.current;
     const heroCopy = heroCopyRef.current;
@@ -598,13 +685,20 @@ export function ConceptStory() {
     const contactFlap = contactFlapRef.current;
     const aboutScene = aboutSceneRef.current;
     const aboutCopy = aboutCopyRef.current;
+    const aboutStage = aboutStageRef.current;
     const aboutCard = aboutCardRef.current;
+    const aboutProgress = aboutProgressRef.current;
+    const aboutRoleIndex = aboutRoleIndexRef.current;
+    const aboutRoleBody = aboutRoleBodyRef.current;
     const aboutRoleTitle = aboutRoleTitleRef.current;
     const aboutRoleDescription = aboutRoleDescriptionRef.current;
     const aboutRoleTags = aboutRoleTagsRef.current;
     if (
       !root ||
       !nav ||
+      !mobileMenu ||
+      !mobileMenuButton ||
+      !mobileCurrent ||
       !canvas ||
       !heroScene ||
       !heroCopy ||
@@ -653,7 +747,11 @@ export function ConceptStory() {
       !contactFlap ||
       !aboutScene ||
       !aboutCopy ||
+      !aboutStage ||
       !aboutCard ||
+      !aboutProgress ||
+      !aboutRoleIndex ||
+      !aboutRoleBody ||
       !aboutRoleTitle ||
       !aboutRoleDescription ||
       !aboutRoleTags
@@ -664,8 +762,10 @@ export function ConceptStory() {
     const heroSepY = new Float32Array(HERO_TOOLS.length);
     const fitScreens = Array.from(fitScene.querySelectorAll<HTMLButtonElement>("[data-fit-screen]"));
     const fitSelectButtons = Array.from(fitScene.querySelectorAll<HTMLButtonElement>("[data-fit-select]"));
-    const sukoonScreens = Array.from(sukoonScene.querySelectorAll<HTMLElement>("[data-sukoon-screen]"));
-    const eduverseRoles = Array.from(eduverseScene.querySelectorAll<HTMLElement>("[data-eduverse-role]"));
+    const sukoonScreens = Array.from(sukoonScene.querySelectorAll<HTMLButtonElement>("[data-sukoon-screen]"));
+    const sukoonPagerButtons = Array.from(sukoonScene.querySelectorAll<HTMLButtonElement>("[data-sukoon-select]"));
+    const eduverseRoles = Array.from(eduverseScene.querySelectorAll<HTMLButtonElement>("[data-eduverse-role]"));
+    const sportlynkShotButtons = Array.from(sportlynkScene.querySelectorAll<HTMLButtonElement>("[data-sportlynk-shot]"));
     const moreCards = Array.from(moreRing.querySelectorAll<HTMLElement>("[data-more-card]"));
     const morePagerButtons = Array.from(moreCopy.querySelectorAll<HTMLButtonElement>("[data-more-select]"));
     const engineeringTabs = Array.from(engineeringCopy.querySelectorAll<HTMLButtonElement>("[data-eng-theme]"));
@@ -673,8 +773,12 @@ export function ConceptStory() {
     const askPreviewButtons = Array.from(askScene.querySelectorAll<HTMLButtonElement>("[data-ask-preview]"));
     const askOpenButton = askScene.querySelector<HTMLButtonElement>("[data-ask-open]");
     const contactCopyButton = contactScene.querySelector<HTMLButtonElement>("[data-copy-email]");
-    const navLinks = Array.from(nav.querySelectorAll<HTMLAnchorElement>("[data-story-nav]"));
-    const sportlynkFigures = Array.from(sportlynkScene.querySelectorAll<HTMLElement>("[data-shot-index]"));
+    const fitExpandButton = fitCopy.querySelector<HTMLButtonElement>("[data-fit-expand]");
+    const sukoonExpandButton = sukoonCopy.querySelector<HTMLButtonElement>("[data-sukoon-expand]");
+    const eduverseExpandButton = eduverseCopy.querySelector<HTMLButtonElement>("[data-eduverse-expand]");
+    const sportExpandButton = sportlynkCopy.querySelector<HTMLButtonElement>("[data-sport-expand]");
+    const header = nav.closest("header");
+    const navLinks = Array.from((header ?? nav).querySelectorAll<HTMLAnchorElement>("[data-story-nav]"));
 
     const context = canvas.getContext("2d");
     if (!context) return;
@@ -721,22 +825,36 @@ export function ConceptStory() {
     let sukoonCopyRight = 0;
     let sukoonTiltX = 0;
     let sukoonTiltY = 0;
+    let sukoonPick: number | null = null;
+    let sukoonPickTurn = 0;
+    let sukoonVisualRot = 0;
+    let sukoonEaseLast = performance.now();
+    let sukoonWasVisible = false;
+    let sukoonFront = 0;
+    let sukoonSwipe: { x: number; y: number; id: number } | null = null;
+    let sukoonSwipeAt = 0;
     let eduverseCopyBottom = 0;
     let eduverseCopyRight = 0;
     let eduverseTiltX = 0;
     let eduverseTiltY = 0;
+    let eduversePick: number | null = null;
+    let eduverseSelectedBack = false;
+    let eduverseEaseLast = performance.now();
+    const eduversePos = EDUVERSE_ROLES.map(() => ({ x: 0, y: 0, z: 0, ry: 0, rz: 0, scale: 1 }));
+    let eduverseWasVisible = false;
     let sportlynkCopyBottom = 0;
     let sportlynkCopyRight = 0;
     let sportlynkTiltX = 0;
     let sportlynkTiltY = 0;
-    let sportlynkShotsOk = SPORTLYNK_SCREENSHOTS.length > 0;
+    let sportlynkShotsOk = SPORTLYNK_FAN_SCREENS.length > 0;
     let sportlynkZoneKey = "";
-    if (sportlynkFigures.length > 0) {
-      for (const figure of sportlynkFigures) {
-        const image = figure.querySelector("img");
-        if (image && image.complete && image.naturalWidth === 0) figure.dataset.failed = "true";
+    let sportFanPick = 2;
+    if (sportlynkShotButtons.length > 0) {
+      for (const button of sportlynkShotButtons) {
+        const image = button.querySelector("img");
+        if (image && image.complete && image.naturalWidth === 0) button.dataset.failed = "true";
       }
-      if (sportlynkFigures.every(figure => figure.dataset.failed === "true")) {
+      if (sportlynkShotButtons.every(button => button.dataset.failed === "true")) {
         sportlynkShotsOk = false;
         if (sportlynkShots) {
           sportlynkShots.dataset.failed = "true";
@@ -746,12 +864,17 @@ export function ConceptStory() {
     }
     let moreCopyBottom = 0;
     let moreCopyRight = 0;
+    let moreCardWidth = 240;
+    let moreCardHeight = 220;
     let moreRotation = 0;
     let moreSelected: number | null = null;
     let moreHovered: number | null = null;
     let moreWasVisible = false;
     let moreEaseLast = performance.now();
     const moreLift = MORE_PROJECTS.map(() => 0);
+    const moreCompactPresence = MORE_PROJECTS.map(() => 0);
+    let moreActiveIndex = 0;
+    let moreSwipe: { x: number; y: number; id: number } | null = null;
     let engineeringCopyBottom = 0;
     let engineeringCopyRight = 0;
     let engineeringTiltX = 0;
@@ -761,6 +884,11 @@ export function ConceptStory() {
     let engineeringWasVisible = false;
     let journeyActive = -1;
     let journeyHeadBottom = 0;
+    let journeyPreviousPos = 0;
+    let journeySpeed = 0;
+    let journeyPhase = 0;
+    let journeyLean = 0;
+    let journeyWasVisible = false;
     let proofCopyBottom = 0;
     let proofCardHeight = 140;
     let proofCardWidth = 200;
@@ -770,6 +898,7 @@ export function ConceptStory() {
     let askActionAt = 0;
     let askWasVisible = false;
     let contactCopyBottom = 0;
+    let contactLetterHeight = 170;
     let particleDelta = 0.016;
     let copyResetTimer = 0;
     let pointerX = -999;
@@ -779,16 +908,23 @@ export function ConceptStory() {
     let aboutPick: number | null = null;
     let aboutShown = 0;
     let aboutLastTab = -1;
-    let aboutCurrentAngle = -8;
     let aboutCopyBottom = 0;
-    let aboutCardHeight = 190;
+    let aboutStageHeight = 240;
     let aboutWasVisible = false;
-    let aboutFlip: {
-      from: number;
+    let aboutTransition: {
       to: number;
       startedAt: number;
       swapped: boolean;
-      fromAngle: number;
+      direction: number;
+    } | null = null;
+    let navScroll: {
+      frame: number;
+      from: number;
+      to: number;
+      duration: number;
+      elapsed: number;
+      last: number;
+      previousBehavior: string;
     } | null = null;
 
     const readEnvironment = () => {
@@ -826,8 +962,14 @@ export function ConceptStory() {
       proofCardWidth = Math.max(112, ...proofCards.map(card => card.offsetWidth));
       askCopyBottom = askCopy.offsetTop + askCopy.offsetHeight;
       contactCopyBottom = contactCopy.offsetTop + contactCopy.offsetHeight;
+      contactLetterHeight = Math.max(118, contactLetter.scrollHeight);
       aboutCopyBottom = aboutCopy.offsetTop + aboutCopy.offsetHeight;
-      aboutCardHeight = aboutCard.offsetHeight;
+      aboutStageHeight = Math.max(180, aboutStage.offsetHeight);
+      const compactMore = width <= 700 || (isPortrait && width <= 760) || (!isPortrait && height <= 520 && width <= 950);
+      const moreLayout = compactMore ? "compact" : "ring";
+      if (moreRing.dataset.layout !== moreLayout) moreRing.dataset.layout = moreLayout;
+      moreCardWidth = Math.max(160, moreCards[0]?.offsetWidth ?? 240);
+      moreCardHeight = Math.max(140, moreCards[0]?.offsetHeight ?? 220);
     };
 
     const sampleTypography = () => {
@@ -903,7 +1045,7 @@ export function ConceptStory() {
         const offscreen = document.createElement("canvas");
         offscreen.width = grid;
         offscreen.height = grid;
-        const offscreenContext = offscreen.getContext("2d");
+        const offscreenContext = offscreen.getContext("2d", { willReadFrequently: true });
         if (!offscreenContext) return false;
 
         const sourceWidth = portraitImage.naturalWidth;
@@ -948,22 +1090,24 @@ export function ConceptStory() {
       const portraitRadius = layout.r * 0.5;
       const iconClearance = isPortrait ? 17 : 18;
       const edge = 28;
-      const minRx = Math.min(Math.max(1, width / 2 - edge), Math.max(layout.r * 0.64, portraitRadius + iconClearance + 10));
+      const minRx = Math.min(Math.max(1, width / 2 - edge), Math.max(layout.r * 0.58, portraitRadius + iconClearance + 7));
       const availableRx = isPortrait
         ? width / 2 - edge
         : Math.min(layout.cx - (heroCopyRight + 24), width - edge - layout.cx);
-      const maxRx = Math.max(minRx, availableRx);
-      const minRy = Math.max(layout.r * 0.58, portraitRadius + iconClearance + 7);
+      const orbitSpanX = isPortrait ? 12 : Math.min(width * 0.032, 26);
+      const maxRx = Math.max(minRx, Math.min(Math.max(minRx, availableRx), minRx + orbitSpanX * 2.5));
+      const minRy = Math.max(layout.r * 0.52, portraitRadius + iconClearance + 5);
       const availableRy = isPortrait
         ? Math.min(layout.cy - (heroCopyBottom + 20), height - safeBottom - edge - layout.cy)
         : height <= 560
           ? Math.min(layout.cy - (54 + edge), height - safeBottom - edge - layout.cy)
           : height * 0.5 - edge;
-      const maxRy = Math.max(minRy, availableRy);
+      const orbitSpanY = isPortrait ? 10 : Math.min(height * 0.026, 18);
+      const maxRy = Math.max(minRy, Math.min(Math.max(minRy, availableRy), minRy + orbitSpanY * 2.5));
       const lowRx = Math.min(minRx, maxRx);
       const lowRy = Math.min(minRy, maxRy);
       return HERO_ORBITS.map((orbit, index) => {
-        const spread = 0.28 + (index / (HERO_ORBITS.length - 1)) * 0.72;
+        const spread = 0.18 + (index / (HERO_ORBITS.length - 1)) * 0.82;
         let rx = mix(lowRx, maxRx, spread);
         let ry = mix(lowRy, maxRy, spread);
         const cos = Math.cos(orbit.rotation);
@@ -1500,6 +1644,7 @@ export function ConceptStory() {
       fitSelectButtons.forEach((button, index) => {
         button.setAttribute("aria-pressed", index === fitSelected ? "true" : "false");
       });
+      fitSelectedRef.current = fitSelected;
     };
 
     const computeSukoonLayout = (time: number, reduced: boolean): SukoonLayout => {
@@ -1551,10 +1696,28 @@ export function ConceptStory() {
       if (Math.abs(sukoonTiltY) < 0.005) sukoonTiltY = 0;
 
       const count = SUKOON_SCREENS.length;
-      let rot = 0;
+      let autoRot = 0;
       for (let k = 0; k < count - 1; k += 1) {
-        rot += smooth((u - 0.12 - (k * 0.7) / count) / (0.45 / count));
+        autoRot += smooth((u - 0.12 - (k * 0.7) / count) / (0.45 / count));
       }
+      const targetRot = sukoonPick != null ? sukoonPick + sukoonPickTurn * count : autoRot;
+      const now = performance.now();
+      if (!sukoonWasVisible) {
+        sukoonVisualRot = targetRot;
+        sukoonEaseLast = now;
+        sukoonWasVisible = true;
+      } else if (reduced) {
+        sukoonVisualRot = targetRot;
+      } else {
+        const frameDelta = Math.min(64, Math.max(1, now - sukoonEaseLast));
+        sukoonEaseLast = now;
+        const ease = 1 - Math.pow(1 - 0.12, frameDelta / 16.667);
+        sukoonVisualRot += (targetRot - sukoonVisualRot) * ease;
+        if (Math.abs(targetRot - sukoonVisualRot) < 0.0005) sukoonVisualRot = targetRot;
+      }
+      const rot = sukoonVisualRot;
+      sukoonFront = ((Math.round(rot) % count) + count) % count;
+      sukoonFrontRef.current = sukoonFront;
       const screens: SukoonScreenLayout[] = [];
       for (let index = 0; index < count; index += 1) {
         const angle = ((index - rot) * Math.PI * 2) / count;
@@ -1585,6 +1748,8 @@ export function ConceptStory() {
 
     const renderSukoon = (layout: SukoonLayout) => {
       if (!layout.visible) {
+        sukoonWasVisible = false;
+        sukoonPick = null;
         sukoonScene.style.visibility = "hidden";
         sukoonScene.style.opacity = "0";
         return;
@@ -1604,6 +1769,13 @@ export function ConceptStory() {
         screen.style.opacity = String(item.opacity);
         screen.style.zIndex = String(Math.round(item.z + 999));
         screen.style.transform = `translate3d(${item.x}px, ${item.y}px, ${item.z}px) translate(-50%, -50%) rotateY(${item.ry}deg) scale(${item.scale})`;
+        screen.dataset.selected = index === sukoonFront ? "true" : "false";
+        screen.setAttribute("aria-pressed", index === sukoonFront ? "true" : "false");
+      });
+      sukoonPagerButtons.forEach((button, index) => {
+        const active = index === sukoonFront;
+        button.dataset.selected = active ? "true" : "false";
+        button.setAttribute("aria-pressed", active ? "true" : "false");
       });
     };
 
@@ -1671,25 +1843,65 @@ export function ConceptStory() {
       if (Math.abs(eduverseTiltX) < 0.005) eduverseTiltX = 0;
       if (Math.abs(eduverseTiltY) < 0.005) eduverseTiltY = 0;
 
-      const labelY = cy + labelOffset + hh / 2 + labelGap;
+      const now = performance.now();
+      const snap = reduced || !eduverseWasVisible;
+      const frameDelta = Math.min(64, Math.max(1, now - eduverseEaseLast));
+      eduverseEaseLast = now;
+      const ease = snap ? 1 : 1 - Math.pow(1 - 0.14, frameDelta / 16.667);
+      const picked = eduversePick;
       const roles: EduverseRoleLayout[] = EDUVERSE_ROLES.map((_, index) => {
-        const k = index - 1;
+        const baseK = picked == null ? index - 1 : 0;
+        const rawDelta = picked == null ? 0 : index - picked;
+        const k = picked == null ? baseK : rawDelta === 0 ? 0 : Math.sign(rawDelta) * (1 + (Math.abs(rawDelta) - 1) * 0.28);
         const q = smooth(flip * 1.6 - index * 0.3);
-        const front = q < 0.5;
-        const x = cx + k * eg * spread;
-        const y = cy + Math.abs(k) * 18 + (reduced ? 0 : (1 - enter) * height * 0.6 + Math.sin(time * 2 + index) * 6);
+        const autoFront = q < 0.5;
+        const front = picked == null ? autoFront : index === picked ? !eduverseSelectedBack : true;
+        const selected = picked != null && index === picked;
+        const targetX = cx + k * eg * spread;
+        const targetY = cy + Math.abs(k) * 16 + (reduced ? 0 : (1 - enter) * height * 0.6 + Math.sin(time * 2 + index) * 5);
+        const targetZ = picked == null
+          ? (index === 1 ? 40 : 0) + Math.sin(q * Math.PI) * 90
+          : selected ? 90 : -Math.abs(k) * 28;
+        const targetRy = picked == null
+          ? -k * 14 + (front ? q * 180 : q * 180 - 180) + (1 - spread) * 120
+          : -k * 12;
+        const targetRz = picked == null ? k * 4 * spread : k * 2.4;
+        const targetScale = picked == null ? 1 : selected ? 1.08 : 0.92;
+        const pos = eduversePos[index] ?? { x: targetX, y: targetY, z: targetZ, ry: targetRy, rz: targetRz, scale: targetScale };
+        if (snap) {
+          pos.x = targetX;
+          pos.y = targetY;
+          pos.z = targetZ;
+          pos.ry = targetRy;
+          pos.rz = targetRz;
+          pos.scale = targetScale;
+        } else {
+          pos.x += (targetX - pos.x) * ease;
+          pos.y += (targetY - pos.y) * ease;
+          pos.z += (targetZ - pos.z) * ease;
+          pos.ry += (targetRy - pos.ry) * ease;
+          pos.rz += (targetRz - pos.rz) * ease;
+          pos.scale += (targetScale - pos.scale) * ease;
+        }
+        eduversePos[index] = pos;
+        const labelY = pos.y + labelOffset + (hh * pos.scale) / 2 + labelGap;
         return {
-          x,
-          y,
-          z: (index === 1 ? 40 : 0) + Math.sin(q * Math.PI) * 90,
-          ry: -k * 14 + (front ? q * 180 : q * 180 - 180) + (1 - spread) * 120,
-          rz: k * 4 * spread,
-          opacity,
+          x: pos.x,
+          y: pos.y,
+          z: pos.z,
+          ry: pos.ry,
+          rz: pos.rz,
+          scale: pos.scale,
+          opacity: opacity * (picked == null || selected ? 1 : 0.86),
           front,
-          labelX: x,
+          labelX: pos.x,
           labelY,
         };
       });
+
+      const frontIndex = picked ?? 1;
+      const frontItem = roles[frontIndex];
+      eduverseFrontRef.current = { index: frontIndex, back: frontItem ? !frontItem.front : false };
 
       return {
         visible,
@@ -1707,10 +1919,14 @@ export function ConceptStory() {
 
     const renderEduverse = (layout: EduverseLayout) => {
       if (!layout.visible) {
+        eduverseWasVisible = false;
+        eduversePick = null;
+        eduverseSelectedBack = false;
         eduverseScene.style.visibility = "hidden";
         eduverseScene.style.opacity = "0";
         return;
       }
+      eduverseWasVisible = true;
       eduverseScene.style.visibility = "visible";
       eduverseScene.style.opacity = "1";
       eduverseCopy.style.opacity = String(layout.copyOpacity);
@@ -1726,7 +1942,9 @@ export function ConceptStory() {
         role.style.opacity = String(item.opacity);
         role.style.zIndex = String(Math.round(item.z + 999));
         role.dataset.face = item.front ? "front" : "back";
-        role.style.transform = `translate3d(${item.x}px, ${item.y}px, ${item.z}px) translate(-50%, -50%) rotateY(${item.ry}deg) rotateZ(${item.rz}deg)`;
+        role.dataset.selected = eduversePick === index ? "true" : "false";
+        role.setAttribute("aria-pressed", eduversePick === index ? "true" : "false");
+        role.style.transform = `translate3d(${item.x}px, ${item.y}px, ${item.z}px) translate(-50%, -50%) rotateY(${item.ry}deg) rotateZ(${item.rz}deg) scale(${item.scale})`;
       });
     };
 
@@ -1850,6 +2068,14 @@ export function ConceptStory() {
         sportlynkShots.style.opacity = String(layout.opacity * enter);
         sportlynkShots.style.transform = `translate3d(0, ${(1 - enter) * 80}px, 0) rotateX(${layout.tiltX}deg) rotateY(${layout.tiltY}deg)`;
       }
+      sportlynkShotButtons.forEach((button, index) => {
+        const delta = (sportFanPick - index + 3) % 3;
+        const slot = delta === 0 ? "center" : delta === 1 ? "right" : "left";
+        button.dataset.slot = slot;
+        button.dataset.selected = index === sportFanPick ? "true" : "false";
+        button.setAttribute("aria-pressed", index === sportFanPick ? "true" : "false");
+        button.tabIndex = button.dataset.failed === "true" ? -1 : 0;
+      });
     };
 
     const drawSportlynkCourt = (layout: SportlynkLayout, reduced: boolean) => {
@@ -1924,8 +2150,15 @@ export function ConceptStory() {
         if (moreWasVisible) {
           moreSelected = null;
           moreHovered = null;
+          moreSwipe = null;
           moreLift.fill(0);
+          moreCompactPresence.fill(0);
           moreCards.forEach(card => card.removeAttribute("data-hover"));
+          moreCards.forEach(card => {
+            card.removeAttribute("inert");
+            card.removeAttribute("aria-hidden");
+            card.style.pointerEvents = "";
+          });
         }
         moreWasVisible = false;
         return;
@@ -1939,6 +2172,7 @@ export function ConceptStory() {
       const count = MORE_PROJECT_COUNT;
       const u = clamp01((time - MORE_START) / (MORE_END - MORE_START));
       const step = TWO_PI / Math.max(1, count);
+      const compact = moreRing.dataset.layout === "compact";
       let targetRotation = u * 4.35;
       if (moreSelected != null) {
         const base = moreSelected * step;
@@ -1974,16 +2208,59 @@ export function ConceptStory() {
 
       const parallaxX = !reduced && pointerActive && pointerFine ? (pointerX / Math.max(1, width) - 0.5) * 2 : 0;
       const parallaxY = !reduced && pointerActive && pointerFine ? (pointerY / Math.max(1, height) - 0.5) * 2 : 0;
-      const activeIndex =
-        moreSelected ??
-        (((Math.round(moreRotation / step) % count) + count) % count);
+      const activeIndex = compact
+        ? moreSelected ?? Math.min(count - 1, Math.floor(clamp01(u * 1.15) * count))
+        : moreSelected ?? (((Math.round(moreRotation / step) % count) + count) % count);
+      moreActiveIndex = activeIndex;
       const hoverEase = reduced ? 1 : visible ? 0.16 : 0.3;
+
+      let compactCx = width / 2;
+      let compactCy = height / 2;
+      let compactScale = 1;
+      if (compact) {
+        let regionLeft = 12;
+        const regionRight = width - 12;
+        let regionTop = moreCopyBottom + Math.max(10, height * 0.018);
+        let regionBottom = height - Math.max(10, safeBottom + 10);
+        if (!isPortrait) {
+          regionLeft = Math.max(14, moreCopyRight + 20);
+          regionTop = Math.max(safeTop + 52, 10);
+          regionBottom = height - Math.max(8, safeBottom + 8);
+        }
+        const regionW = Math.max(120, regionRight - regionLeft);
+        const regionH = Math.max(120, regionBottom - regionTop);
+        compactCx = regionLeft + regionW / 2;
+        compactCy = regionTop + regionH / 2;
+        compactScale = Math.max(0.62, Math.min(1, regionW / Math.max(1, moreCardWidth), regionH / Math.max(1, moreCardHeight)));
+      }
 
       moreCards.forEach((card, index) => {
         const targetLift = !reduced && moreHovered === index ? 1 : 0;
         moreLift[index] += (targetLift - moreLift[index]) * hoverEase;
         if (moreLift[index] < 0.002) moreLift[index] = 0;
         const lift = moreLift[index];
+        if (compact) {
+          const targetPresence = index === activeIndex ? 1 : 0;
+          moreCompactPresence[index] += (targetPresence - moreCompactPresence[index]) * (reduced ? 1 : ease);
+          if (Math.abs(targetPresence - moreCompactPresence[index]) < 0.002) moreCompactPresence[index] = targetPresence;
+          const presence = moreCompactPresence[index];
+          const isActive = index === activeIndex;
+          const x = compactCx + parallaxX * 6;
+          const y = compactCy + (1 - presence) * 16 + parallaxY * 3 - lift * 4;
+          const scale = compactScale * (0.96 + presence * 0.04) * (1 + lift * 0.02);
+          card.style.opacity = String(opacity * presence);
+          card.style.zIndex = String(isActive ? 40 : 10);
+          card.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale})`;
+          card.style.pointerEvents = isActive ? "auto" : "none";
+          card.dataset.active = isActive ? "true" : "false";
+          card.toggleAttribute("inert", !isActive);
+          if (isActive) card.removeAttribute("aria-hidden");
+          else card.setAttribute("aria-hidden", "true");
+          return;
+        }
+        card.removeAttribute("inert");
+        card.removeAttribute("aria-hidden");
+        card.style.pointerEvents = "";
         const angle = index * step - moreRotation;
         const cosAngle = Math.cos(angle);
         const sinAngle = Math.sin(angle);
@@ -2234,14 +2511,38 @@ export function ConceptStory() {
       const transitions = JOURNEY_MILESTONES.length - 1;
       let pos = 0;
       for (let index = 0; index < transitions; index += 1) {
-        pos += smooth((u - (0.12 + index * 0.18)) / 0.13);
+        pos += smoother((u - (0.12 + index * 0.18)) / 0.13);
       }
       pos = Math.min(transitions, pos);
       const activeIndex = reduced
         ? Math.min(transitions, Math.round(u * transitions))
         : Math.min(transitions, Math.round(pos));
       const settledPos = reduced ? activeIndex : pos;
-      const moving = !reduced && Math.abs(pos - Math.round(pos)) > 0.015;
+      if (!visible || reduced) {
+        if (!visible) journeyWasVisible = false;
+        journeyPreviousPos = settledPos;
+        journeySpeed = 0;
+        journeyLean = 0;
+        if (reduced) journeyPhase = 0;
+      } else {
+        if (!journeyWasVisible) {
+          journeyWasVisible = true;
+          journeyPreviousPos = settledPos;
+          journeySpeed = 0;
+          journeyLean = 0;
+        }
+        const deltaPos = settledPos - journeyPreviousPos;
+        journeyPreviousPos = settledPos;
+        const speedTarget = Math.abs(deltaPos) / Math.max(0.008, particleDelta);
+        const speedEase = 1 - Math.exp(-particleDelta * 14);
+        journeySpeed += (speedTarget - journeySpeed) * speedEase;
+        if (journeySpeed < 0.002) journeySpeed = 0;
+        journeyPhase += Math.abs(deltaPos) * 10.5;
+        const leanTarget = deltaPos > 0.00005 ? 1 : deltaPos < -0.00005 ? -1 : 0;
+        journeyLean += (leanTarget - journeyLean) * Math.min(1, speedEase * 1.6);
+      }
+      const stride = reduced ? 0 : clamp01(journeySpeed / 0.55);
+      const moving = !reduced && stride > 0.03;
       const compactLandscape = !isPortrait && height <= 520;
       const smallPortrait = isPortrait && height <= 640;
       const iconScale = compactLandscape ? 0.62 : smallPortrait ? 0.82 : 1;
@@ -2261,6 +2562,9 @@ export function ConceptStory() {
         pos: settledPos,
         activeIndex,
         moving,
+        phase: reduced ? 0 : journeyPhase,
+        stride,
+        lean: reduced ? 0 : journeyLean,
         cx,
         cy,
         r,
@@ -2355,7 +2659,7 @@ export function ConceptStory() {
       context.shadowBlur = 0;
     };
 
-    const drawJourneyMan = (x: number, y: number, phase: number, moving: boolean, scale = 1.65) => {
+    const drawJourneyMan = (x: number, y: number, phase: number, stride: number, lean: number, scale = 1.65) => {
       context.save();
       context.translate(x, y);
       context.scale(scale, scale);
@@ -2368,21 +2672,28 @@ export function ConceptStory() {
         points.forEach(point => context.lineTo(point[0], point[1]));
         context.stroke();
       };
-      const swing = moving ? Math.sin(phase) : 0;
-      const bounce = moving ? Math.abs(Math.cos(phase)) * 3 : 0;
-      [-1, 1].forEach(direction => {
+      const strideBlend = clamp01(stride);
+      const swing = Math.sin(phase) * strideBlend;
+      const bounce = Math.abs(Math.sin(phase)) * 2.4 * strideBlend;
+      [-1, 1].forEach(side => {
+        const legPhase = side === -1 ? phase : phase + Math.PI;
+        const legSwing = Math.sin(legPhase) * strideBlend;
+        const legLift = Math.max(0, Math.cos(legPhase)) * 5 * strideBlend;
         line(
-          [[0, -24], [direction * swing * 8 + 3, -12 - Math.max(0, direction * swing) * 4], [direction * swing * 13, -Math.max(0, direction * Math.cos(phase)) * 6 * (moving ? 1 : 0)]],
-          "#3a3530",
+          [[3, -25], [3 + legSwing * 6, -13 - Math.max(0, Math.cos(legPhase)) * 2 * strideBlend], [3 + legSwing * 12, -legLift]],
+          side === -1 ? "#4a433c" : "#3a3530",
           6,
         );
       });
       context.translate(0, -bounce);
+      context.save();
+      context.rotate(lean * 0.055 * strideBlend);
       line([[0, -26], [1, -45]], "#2c211c", 17);
       line([[2, -47], [4, -36]], "#ede7db", 5);
       line([[3, -45], [4, -32]], "#c0603f", 3);
       [-1, 1].forEach(direction => {
-        line([[0, -43], [-direction * swing * 9, -32], [-direction * swing * 13 + 3, -24]], "#2c211c", 5);
+        const armSwing = -direction * swing * 9;
+        line([[0, -43], [armSwing, -32 + Math.abs(armSwing) * 0.2], [armSwing * 1.25 + 3, -24 + Math.abs(armSwing) * 0.35]], "#2c211c", 5);
       });
       const circle = (cx: number, cy: number, radius: number, color: string, start = 0, end = TWO_PI) => {
         context.beginPath();
@@ -2396,6 +2707,7 @@ export function ConceptStory() {
       circle(1, -64, 12.5, "#1c1410", 2.9, 6.6);
       circle(7, -70, 6, "#1c1410");
       circle(6, -61, 1.6, "#17120f");
+      context.restore();
       context.restore();
     };
 
@@ -2483,7 +2795,7 @@ export function ConceptStory() {
         if (!milestone) return;
         place(index, () => drawJourneyThing(milestone.icon, buildingWidth * 0.36));
       });
-      drawJourneyMan(cx, cy - r + 3, rotation * r / 17, layout.moving, 1.65 * Math.max(0.72, iconScale));
+      drawJourneyMan(cx, cy - r + 3, layout.phase, layout.stride, layout.lean, 1.65 * Math.max(0.72, iconScale));
       buildingIndices.forEach(index => {
         const milestone = JOURNEY_MILESTONES[index];
         if (!milestone) return;
@@ -2662,10 +2974,11 @@ export function ConceptStory() {
       if (isPortrait) {
         const topLimit = contactCopyBottom + Math.max(12, height * 0.016);
         const bottomLimit = height - Math.max(12, safeBottom + 10);
-        const available = Math.max(128, bottomLimit - topLimit);
-        const travel = Math.min(84, Math.max(28, available * 0.2));
+        const available = Math.max(150, bottomLimit - topLimit);
+        const letterHeight = Math.min(Math.max(132, contactLetterHeight), Math.max(140, available * 0.62));
+        const travel = Math.min(64, Math.max(22, Math.min(available * 0.14, contactLetterHeight * 0.4)));
         letterDistance = Math.round(travel);
-        const envelopeHeight = Math.max(132, Math.min(230, available - letterDistance - 8));
+        const envelopeHeight = Math.min(232, Math.max(132, letterHeight), Math.max(124, available - letterDistance - 8));
         const envelopeCenterY = topLimit + letterDistance + envelopeHeight / 2;
         contactEnvelope.style.top = `${Math.round(envelopeCenterY)}px`;
         contactEnvelope.style.blockSize = `${Math.round(envelopeHeight)}px`;
@@ -2673,8 +2986,8 @@ export function ConceptStory() {
       } else if (height < 620) {
         const headerBottom = safeTop + 56;
         const bottomLimit = height - Math.max(10, safeBottom + 8);
-        const envelopeHeight = Math.min(220, Math.max(140, height - headerBottom - 150));
-        const envelopeCenterY = bottomLimit - envelopeHeight / 2 - 4;
+        const envelopeHeight = Math.min(232, Math.max(124, Math.min(contactLetterHeight, bottomLimit - headerBottom - 16)));
+        const envelopeCenterY = bottomLimit - envelopeHeight / 2 - 2;
         const room = Math.max(28, envelopeCenterY - envelopeHeight / 2 - headerBottom - 4);
         letterDistance = Math.round(Math.min(125, room));
         contactEnvelope.style.top = `${Math.round(envelopeCenterY)}px`;
@@ -2701,11 +3014,12 @@ export function ConceptStory() {
       if (next === activeNav) return;
       activeNav = next;
       root.dataset.storySection = NAV_ITEMS[next].id;
-      const links = nav.querySelectorAll<HTMLAnchorElement>("[data-story-nav]");
-      links.forEach((link, index) => {
-        if (index === next) link.setAttribute("aria-current", "location");
+      navLinks.forEach(link => {
+        const id = link.dataset.navId ?? link.getAttribute("href")?.replace(/^#/, "");
+        if (id === NAV_ITEMS[next].id) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       });
+      if (mobileCurrent) mobileCurrent.textContent = NAV_ITEMS[next].label;
     };
 
     const setAboutRole = (index: number) => {
@@ -2721,7 +3035,8 @@ export function ConceptStory() {
         }),
       );
       aboutShown = index;
-      aboutCardHeight = aboutCard.offsetHeight;
+      aboutRoleIndex.textContent = `${String(index + 1).padStart(2, "0")} / ${String(ABOUT_ROLES.length).padStart(2, "0")}`;
+      aboutStageHeight = Math.max(160, aboutStage.offsetHeight);
     };
 
     const updateAboutTabs = (index: number) => {
@@ -2733,9 +3048,9 @@ export function ConceptStory() {
     };
 
     const renderAbout = (time: number, reduced: boolean) => {
-      const enter = smooth((time - ABOUT_START) / 0.9);
-      const exit = smooth((time - ABOUT_END + 0.6) / 0.6);
-      const opacity = enter * (1 - exit);
+      const enter = reduced ? 1 : smooth((time - ABOUT_START) / 0.9);
+      const exit = reduced ? 0 : smooth((time - ABOUT_END + 0.6) / 0.6);
+      const opacity = reduced ? 1 : enter * (1 - exit);
       const visible = reduced ? time >= ABOUT_START && time < ABOUT_END : opacity > 0.001;
 
       aboutScene.style.visibility = visible ? "visible" : "hidden";
@@ -2743,111 +3058,120 @@ export function ConceptStory() {
       if (!visible) {
         if (aboutWasVisible) {
           aboutPick = null;
-          aboutFlip = null;
-          aboutCurrentAngle = -8;
-          if (aboutShown !== 0) setAboutRole(0);
-          updateAboutTabs(0);
+          aboutTransition = null;
         }
         aboutWasVisible = false;
         return;
       }
 
+      const u = clamp01((time - ABOUT_START) / (ABOUT_END - ABOUT_START));
+      const autoRole = Math.max(0, Math.min(
+        ABOUT_ROLES.length - 1,
+        Math.floor(((u - 0.06) / 0.78) * ABOUT_ROLES.length),
+      ));
+      const autoIndex = Number.isFinite(autoRole) ? autoRole : 0;
+
       if (!aboutWasVisible) {
         aboutWasVisible = true;
         aboutPick = null;
-        aboutFlip = null;
-        aboutCurrentAngle = -8;
-        if (aboutShown !== 0) setAboutRole(0);
-        updateAboutTabs(0);
+        aboutTransition = null;
+        if (aboutShown !== autoIndex) setAboutRole(autoIndex);
+        updateAboutTabs(autoIndex);
+      }
+
+      const scrollProgress = smooth(u);
+      const index = aboutPick ?? autoIndex;
+      updateAboutTabs(index);
+      aboutCopy.style.opacity = String(opacity);
+      aboutCopy.style.transform = `translateY(${reduced ? 0 : (1 - enter) * 60 - exit * 60}px)`;
+      aboutStage.style.opacity = String(reduced ? 1 : opacity);
+      aboutStage.style.setProperty("--about-progress", String(scrollProgress));
+      aboutStage.style.setProperty("--about-lift", `${reduced ? 0 : (1 - scrollProgress) * 14}px`);
+
+      if (isPortrait) {
+        const top = aboutCopyBottom + Math.max(10, height * 0.014);
+        const bottom = height - Math.max(10, safeBottom + 10);
+        const available = Math.max(140, bottom - top);
+        const stageH = Math.max(160, aboutStageHeight);
+        const scale = Math.min(1, Math.max(0.62, available / (stageH + 8)));
+        aboutStage.style.left = "50%";
+        aboutStage.style.top = `${Math.round(top)}px`;
+        aboutStage.style.transform = `translateX(-50%) translateY(${reduced ? 0 : (1 - scrollProgress) * 10}px) scale(${scale})`;
+        aboutStage.style.transformOrigin = "top center";
+      } else {
+        aboutStage.style.left = "";
+        aboutStage.style.top = "";
+        aboutStage.style.transform = "";
+        aboutStage.style.transformOrigin = "";
+      }
+
+      aboutProgress.style.transform = `scaleX(${Math.max(0.04, scrollProgress)})`;
+
+      let bodyOpacity = 1;
+      let bodyShift = 0;
+      let tagProgress = reduced ? 1 : 0.25 + 0.75 * smooth((u - 0.04) / 0.3);
+      if (!aboutTransition && index !== aboutShown) {
+        if (reduced) {
+          setAboutRole(index);
+        } else {
+          aboutTransition = {
+            to: index,
+            startedAt: performance.now(),
+            swapped: false,
+            direction: index > aboutShown ? 1 : -1,
+          };
+        }
+      }
+
+      if (aboutTransition) {
+        if (reduced || aboutTransition.to !== index) {
+          if (index !== aboutShown) setAboutRole(index);
+          aboutTransition = null;
+        } else {
+          const elapsed = performance.now() - aboutTransition.startedAt;
+          const outMs = reduced ? 0 : 150;
+          const inMs = reduced ? 0 : 320;
+          if (elapsed >= outMs + inMs) {
+            if (aboutShown !== aboutTransition.to) setAboutRole(aboutTransition.to);
+            aboutTransition = null;
+          } else if (elapsed < outMs) {
+            const p = smooth(elapsed / Math.max(1, outMs));
+            bodyOpacity = 1 - p;
+            bodyShift = -14 * p * aboutTransition.direction;
+            tagProgress = 1 - p * 0.7;
+          } else {
+            if (!aboutTransition.swapped) {
+              setAboutRole(aboutTransition.to);
+              aboutTransition.swapped = true;
+            }
+            const p = smooth(clamp01((elapsed - outMs) / Math.max(1, inMs)));
+            bodyOpacity = p;
+            bodyShift = 16 * (1 - p) * aboutTransition.direction;
+            tagProgress = p;
+          }
+        }
       }
 
       if (reduced) {
-        const index = aboutPick ?? 0;
-        if (index !== aboutShown) setAboutRole(index);
-        updateAboutTabs(index);
-        aboutFlip = null;
-        aboutCopy.style.opacity = "1";
-        aboutCopy.style.transform = "translateY(0px)";
-        aboutCard.style.opacity = "1";
-        if (isPortrait) {
-          const top = aboutCopyBottom + Math.max(12, height * 0.016);
-          const bottom = height - Math.max(12, safeBottom + 10);
-          const available = Math.max(110, bottom - top);
-          const cardScale = Math.min(1, Math.max(0.72, available / (aboutCardHeight + 14)));
-          aboutCard.style.top = `${Math.round(top + available * 0.5)}px`;
-          aboutCard.style.transform = `translate(-50%, -50%) rotateY(0deg) translateZ(0px) scale(${cardScale})`;
-        } else {
-          aboutCard.style.top = "";
-          aboutCard.style.transform = "translate(-50%, -50%) rotateY(0deg) translateZ(0px)";
-        }
-        aboutCurrentAngle = 0;
-        for (const child of Array.from(aboutRoleTags.children)) {
-          const tag = child as HTMLElement;
-          tag.style.transform = "translateY(0px)";
-          tag.style.opacity = "1";
-        }
-        return;
+        bodyOpacity = 1;
+        bodyShift = 0;
+        tagProgress = 1;
       }
-
-      const index = aboutPick ?? 0;
-      const syncRole = !aboutFlip || aboutFlip.swapped;
-      if (syncRole && index !== aboutShown) setAboutRole(index);
-      updateAboutTabs(index);
-
-      aboutCopy.style.opacity = String(opacity);
-      aboutCopy.style.transform = `translateY(${(1 - enter) * 60 - exit * 60}px)`;
-
-      let rotation = -8;
-      let tagProgress = 1;
-      let tagFade = 1;
-      let translateZ = (1 - enter) * -600;
-
-      if (aboutFlip) {
-        const elapsed = performance.now() - aboutFlip.startedAt;
-        const outMs = 260;
-        const inMs = 320;
-        translateZ = 0;
-        if (elapsed < outMs) {
-          const p = smooth(elapsed / outMs);
-          rotation = mix(aboutFlip.fromAngle, 90, p);
-          tagProgress = 1;
-          tagFade = 1 - p;
-        } else {
-          if (!aboutFlip.swapped) {
-            setAboutRole(aboutFlip.to);
-            aboutFlip.swapped = true;
-          }
-          const p = smooth(clamp01((elapsed - outMs) / inMs));
-          rotation = mix(-90, -8, p);
-          tagProgress = p;
-          if (elapsed >= outMs + inMs) {
-            rotation = -8;
-            tagProgress = 1;
-            aboutFlip = null;
-          }
-        }
-      }
-
-      aboutCurrentAngle = rotation;
-      aboutCard.style.opacity = String(opacity);
-      let cardScale = 1;
-      if (isPortrait) {
-        const top = aboutCopyBottom + Math.max(12, height * 0.016);
-        const bottom = height - Math.max(12, safeBottom + 10);
-        const available = Math.max(110, bottom - top);
-        cardScale = Math.min(1, Math.max(0.72, available / (aboutCardHeight + 14)));
-        aboutCard.style.top = `${Math.round(top + available * 0.5)}px`;
-      } else {
-        aboutCard.style.top = "";
-      }
-      aboutCard.style.transform = `translate(-50%, -50%) rotateY(${rotation}deg) translateZ(${translateZ}px) scale(${cardScale})`;
+      aboutCard.style.opacity = String(opacity * (0.45 + 0.55 * bodyOpacity));
+      aboutRoleBody.style.opacity = String(bodyOpacity);
+      aboutRoleBody.style.transform = reduced ? "none" : `translate3d(${bodyShift.toFixed(2)}px, 0, 0)`;
 
       const tags = aboutRoleTags.children;
       for (let tagIndex = 0; tagIndex < tags.length; tagIndex += 1) {
         const tag = tags[tagIndex] as HTMLElement;
-        const a = smooth(tagProgress * 3 - tagIndex * 0.2);
-        tag.style.transform = `translateY(${(1 - a) * 30}px)`;
-        tag.style.opacity = String(a * tagFade);
+        if (reduced) {
+          tag.style.transform = "translateY(0px)";
+          tag.style.opacity = "1";
+          continue;
+        }
+        const a = smooth(tagProgress * 2.6 - tagIndex * 0.16);
+        tag.style.transform = `translateY(${(1 - a) * 16}px)`;
+        tag.style.opacity = String(a);
       }
     };
 
@@ -2931,6 +3255,8 @@ export function ConceptStory() {
       if (!Number.isInteger(target) || target < 0 || target >= FITPILOT_SCREENS.length) return;
       if (target === fitSelected) return;
       fitSelected = target;
+      fitSelectedRef.current = target;
+      setFitSelected(target);
       clearFitHover();
       if (reducedQuery.matches) {
         for (let index = 0; index < FITPILOT_SCREENS.length; index += 1) {
@@ -2966,6 +3292,106 @@ export function ConceptStory() {
       screen.removeAttribute("data-hover");
       const index = Number(screen.dataset.fitScreen);
       if (hoveredFit === index) hoveredFit = null;
+    };
+
+    const selectSukoon = (target: number) => {
+      if (!Number.isInteger(target) || target < 0 || target >= SUKOON_SCREENS.length) return;
+      const count = SUKOON_SCREENS.length;
+      sukoonPick = target;
+      sukoonPickTurn = Math.round((sukoonVisualRot - target) / count);
+      if (reducedQuery.matches) {
+        sukoonVisualRot = target + sukoonPickTurn * count;
+        renderCurrent();
+        return;
+      }
+      if (!running && !document.hidden) startLoop();
+    };
+
+    const onSukoonSelectClick = (event: Event) => {
+      if (performance.now() - sukoonSwipeAt < 350) return;
+      const button = event.currentTarget as HTMLElement;
+      selectSukoon(Number(button.dataset.sukoonScreen));
+    };
+
+    const onSukoonPagerClick = (event: Event) => {
+      const button = event.currentTarget as HTMLElement;
+      const target = Number(button.dataset.sukoonSelect);
+      if (!Number.isInteger(target) || target < 0 || target >= SUKOON_SCREENS.length) return;
+      selectSukoon(target);
+    };
+
+    const onSukoonPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") return;
+      sukoonSwipe = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    };
+
+    const onSukoonPointerUp = (event: PointerEvent) => {
+      const start = sukoonSwipe;
+      sukoonSwipe = null;
+      if (!start || start.id !== event.pointerId) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.abs(dx) < 44 || Math.abs(dx) <= Math.abs(dy)) return;
+      sukoonSwipeAt = performance.now();
+      const count = SUKOON_SCREENS.length;
+      const base = sukoonPick ?? sukoonFrontRef.current;
+      const next = ((base + (dx < 0 ? 1 : -1)) % count + count) % count;
+      selectSukoon(next);
+    };
+
+    const onSukoonPointerCancel = () => {
+      sukoonSwipe = null;
+    };
+
+    const onEduverseSelectClick = (event: Event) => {
+      const button = event.currentTarget as HTMLElement;
+      const target = Number(button.dataset.eduverseRole);
+      if (!Number.isInteger(target) || target < 0 || target >= EDUVERSE_ROLES.length) return;
+      if (eduversePick === target) eduverseSelectedBack = !eduverseSelectedBack;
+      else {
+        eduversePick = target;
+        eduverseSelectedBack = false;
+      }
+      if (reducedQuery.matches) renderCurrent();
+      else if (!running && !document.hidden) startLoop();
+    };
+
+    const onSportFanClick = (event: Event) => {
+      const button = event.currentTarget as HTMLElement;
+      const target = Number(button.dataset.sportlynkShot);
+      if (!Number.isInteger(target) || target < 0 || target >= SPORTLYNK_FAN_SCREENS.length) return;
+      if (target === sportFanPick) return;
+      sportFanPick = target;
+      setSportFanSelected(target);
+      if (reducedQuery.matches) renderCurrent();
+      else if (!running && !document.hidden) startLoop();
+    };
+
+    const onExpandFitClick = () => setFitLightbox(fitSelectedRef.current);
+    const onExpandSukoonClick = () => setSukoonLightbox(sukoonFrontRef.current);
+    const onExpandEduverseClick = () => setEduverseLightbox(eduverseFrontRef.current);
+    const onExpandSportClick = () => setSportLightbox(sportFanPick);
+
+    const onMorePointerDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") return;
+      const target = event.target as Element | null;
+      if (target?.closest("a, button")) return;
+      moreSwipe = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    };
+
+    const onMorePointerUp = (event: PointerEvent) => {
+      const start = moreSwipe;
+      moreSwipe = null;
+      if (!start || start.id !== event.pointerId || moreRing.dataset.layout !== "compact") return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.abs(dx) < 44 || Math.abs(dx) <= Math.abs(dy)) return;
+      const direction = dx < 0 ? 1 : -1;
+      selectMore((moreActiveIndex + direction + MORE_PROJECT_COUNT) % MORE_PROJECT_COUNT);
+    };
+
+    const onMorePointerCancel = () => {
+      moreSwipe = null;
     };
 
     const clearMoreHover = () => {
@@ -3091,15 +3517,129 @@ export function ConceptStory() {
       void copyEmail();
     };
 
+    const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    const cancelNavScroll = () => {
+      if (!navScroll) return;
+      cancelAnimationFrame(navScroll.frame);
+      document.documentElement.style.scrollBehavior = navScroll.previousBehavior;
+      navScroll = null;
+    };
+
+    const animateScrollTo = (id: string, pushHistory = true) => {
+      const anchor = document.getElementById(id);
+      if (!anchor && id !== "home") return;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const anchorY = anchor ? anchor.getBoundingClientRect().top + window.scrollY : 0;
+      const to = Math.max(0, Math.min(maxScroll, id === "home" ? 0 : anchorY));
+      if (pushHistory) {
+        const nextHash = `#${id}`;
+        if (window.location.hash !== nextHash) window.history.pushState(null, "", nextHash);
+      }
+      cancelNavScroll();
+      const from = window.scrollY;
+      const distance = Math.abs(to - from);
+      if (distance < 2) return;
+      if (reducedQuery.matches) {
+        const previousBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = "auto";
+        window.scrollTo(0, to);
+        document.documentElement.style.scrollBehavior = previousBehavior;
+        scrollOffset = getScrollGoal();
+        render(HERO_SETTLED + scrollOffset);
+        return;
+      }
+      // Distance-proportional easing keeps short hops brisk and long journeys readable.
+      const duration = Math.min(6200, Math.max(650, 520 + distance * 0.26));
+      const state = {
+        frame: 0,
+        from,
+        to,
+        duration,
+        elapsed: 0,
+        last: 0,
+        previousBehavior: document.documentElement.style.scrollBehavior,
+      };
+      document.documentElement.style.scrollBehavior = "auto";
+      navScroll = state;
+      const step = (now: number) => {
+        if (navScroll !== state) return;
+        if (state.last === 0) state.last = now;
+        // Throttle elapsed time so a dropped frame continues the journey instead of skipping scenes.
+        state.elapsed += Math.min(50, Math.max(0, now - state.last));
+        state.last = now;
+        const progress = clamp01(state.elapsed / state.duration);
+        const y = state.from + (state.to - state.from) * easeInOutCubic(progress);
+        window.scrollTo(0, y);
+        if (progress < 1) {
+          state.frame = requestAnimationFrame(step);
+        } else {
+          window.scrollTo(0, state.to);
+          document.documentElement.style.scrollBehavior = state.previousBehavior;
+          navScroll = null;
+        }
+      };
+      state.frame = requestAnimationFrame(step);
+    };
+
+    const onNavInterrupt = (event: Event) => {
+      if (!navScroll) return;
+      if (event.type === "keydown") {
+        const key = (event as KeyboardEvent).key;
+        if (!["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(key)) return;
+      }
+      if (event.type === "pointerdown") {
+        const target = event.target as Element | null;
+        if (target?.closest("a[data-story-nav]")) return;
+      }
+      cancelNavScroll();
+    };
+
     const onNavClick = (event: Event) => {
       const link = event.currentTarget as HTMLAnchorElement;
-      const target = link.getAttribute("href")?.replace(/^#/, "");
-      if (target !== "about") return;
-      aboutPick = null;
-      aboutFlip = null;
-      aboutCurrentAngle = -8;
-      if (aboutShown !== 0) setAboutRole(0);
-      updateAboutTabs(0);
+      const target = link.dataset.navId ?? link.getAttribute("href")?.replace(/^#/, "");
+      if (!target) return;
+      event.preventDefault();
+      if (target === "about") {
+        aboutPick = null;
+        aboutTransition = null;
+        if (aboutShown !== 0) setAboutRole(0);
+        updateAboutTabs(0);
+      }
+      if (mobileMenu?.open) mobileMenu.open = false;
+      animateScrollTo(target);
+    };
+
+    const onDocumentPointerDown = (event: PointerEvent) => {
+      if (mobileMenu?.open) {
+        const target = event.target as Node | null;
+        if (target && !mobileMenu.contains(target)) mobileMenu.open = false;
+      }
+      if (navScroll) {
+        const target = event.target as Node | null;
+        const link = event.target instanceof Element ? event.target.closest("a[data-story-nav]") : null;
+        if (!link && target && root.contains(target)) cancelNavScroll();
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && mobileMenu?.open) {
+        event.preventDefault();
+        mobileMenu.open = false;
+        mobileMenuButton?.focus();
+        return;
+      }
+      onNavInterrupt(event);
+    };
+
+    let lastHashSync = 0;
+    const onHashSync = () => {
+      const now = performance.now();
+      if (now - lastHashSync < 60) return;
+      lastHashSync = now;
+      const id = window.location.hash.replace(/^#/, "");
+      if (!id || !document.getElementById(id)) return;
+      animateScrollTo(id, false);
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -3139,22 +3679,28 @@ export function ConceptStory() {
       const tab = event.currentTarget as HTMLButtonElement;
       const target = Number(tab.dataset.roleTab);
       if (!Number.isInteger(target) || target < 0 || target >= ABOUT_ROLES.length) return;
-      if (target === aboutShown && !aboutFlip) return;
+      if (target === aboutShown) {
+        aboutPick = target;
+        aboutTransition = null;
+        updateAboutTabs(target);
+        if (reducedQuery.matches) renderCurrent();
+        return;
+      }
+      if (target === (aboutPick ?? aboutShown) && aboutTransition) return;
+      const direction = target > aboutShown ? 1 : -1;
       aboutPick = target;
       updateAboutTabs(target);
       if (reducedQuery.matches) {
-        aboutFlip = null;
+        aboutTransition = null;
         setAboutRole(target);
-        aboutCurrentAngle = 0;
         renderCurrent();
         return;
       }
-      aboutFlip = {
-        from: aboutShown,
+      aboutTransition = {
         to: target,
         startedAt: performance.now(),
         swapped: false,
-        fromAngle: aboutCurrentAngle,
+        direction,
       };
       if (!running && !document.hidden) startLoop();
     };
@@ -3167,12 +3713,22 @@ export function ConceptStory() {
     };
 
     const onShotError = (event: Event) => {
-      const target = event.target as HTMLElement | null;
-      const figure = target?.closest<HTMLElement>("[data-shot-index]");
-      if (!figure) return;
-      figure.dataset.failed = "true";
-      const remaining = sportlynkFigures.filter(item => item.dataset.failed !== "true");
-      if (remaining.length > 0) return;
+      const target = event.target as Element | null;
+      const button = target?.closest<HTMLElement>("[data-sportlynk-shot]");
+      if (!button) return;
+      button.dataset.failed = "true";
+      const remaining = sportlynkShotButtons.filter(item => item.dataset.failed !== "true");
+      if (remaining.length > 0) {
+        if (Number(button.dataset.sportlynkShot) === sportFanPick) {
+          const nextPick = Number(remaining[0].dataset.sportlynkShot);
+          if (Number.isInteger(nextPick)) {
+            sportFanPick = nextPick;
+            setSportFanSelected(nextPick);
+          }
+        }
+        renderCurrent();
+        return;
+      }
       sportlynkShotsOk = false;
       if (sportlynkShots) {
         sportlynkShots.dataset.failed = "true";
@@ -3203,6 +3759,7 @@ export function ConceptStory() {
     };
 
     const onReducedChange = () => {
+      cancelNavScroll();
       const reduced = reducedQuery.matches;
       root.dataset.storyReduced = reduced ? "true" : "false";
       fitTiltX = 0;
@@ -3271,6 +3828,12 @@ export function ConceptStory() {
       void portraitElement.decode?.().then(onLoad).catch(() => undefined);
     };
 
+    const warmSceneImages = () => {
+      for (const image of root.querySelectorAll<HTMLImageElement>("[data-story-scene] img")) {
+        void image.decode?.().catch(() => undefined);
+      }
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -3297,14 +3860,48 @@ export function ConceptStory() {
       card.addEventListener("click", onMoreCardClick);
     });
     morePagerButtons.forEach(button => button.addEventListener("click", onMoreSelectClick));
+    moreRing.addEventListener("pointerdown", onMorePointerDown);
+    moreRing.addEventListener("pointerup", onMorePointerUp);
+    moreRing.addEventListener("pointercancel", onMorePointerCancel);
+    sukoonScreens.forEach(screen => screen.addEventListener("click", onSukoonSelectClick));
+    sukoonPagerButtons.forEach(button => button.addEventListener("click", onSukoonPagerClick));
+    sukoonFan.addEventListener("pointerdown", onSukoonPointerDown);
+    sukoonFan.addEventListener("pointerup", onSukoonPointerUp);
+    sukoonFan.addEventListener("pointercancel", onSukoonPointerCancel);
+    eduverseRoles.forEach(role => role.addEventListener("click", onEduverseSelectClick));
+    sportlynkShotButtons.forEach(button => {
+      button.addEventListener("click", onSportFanClick);
+      button.addEventListener("error", onShotError, true);
+    });
+    if (fitExpandButton) fitExpandButton.addEventListener("click", onExpandFitClick);
+    if (sukoonExpandButton) sukoonExpandButton.addEventListener("click", onExpandSukoonClick);
+    if (eduverseExpandButton) eduverseExpandButton.addEventListener("click", onExpandEduverseClick);
+    if (sportExpandButton) sportExpandButton.addEventListener("click", onExpandSportClick);
     engineeringTabs.forEach(tab => tab.addEventListener("click", onEngineeringTabClick));
     askPreviewButtons.forEach(button => button.addEventListener("click", onAskPreviewClick));
     if (askOpenButton) askOpenButton.addEventListener("click", onAskOpenClick);
     if (contactCopyButton) contactCopyButton.addEventListener("click", onCopyEmailClick);
-    sportlynkFigures.forEach(figure => figure.addEventListener("error", onShotError, true));
+    document.addEventListener("pointerdown", onDocumentPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("wheel", onNavInterrupt, { passive: true });
+    window.addEventListener("touchstart", onNavInterrupt, { passive: true });
+    window.addEventListener("hashchange", onHashSync);
+    window.addEventListener("popstate", onHashSync);
+
+    const initialHash = window.location.hash.replace(/^#/, "");
+    const hashTarget = initialHash ? document.getElementById(initialHash) : null;
+    if (hashTarget) {
+      const previousBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+      const range = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const targetY = hashTarget.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, Math.max(0, Math.min(range, targetY)));
+      document.documentElement.style.scrollBehavior = previousBehavior;
+    }
 
     measure();
     preparePortrait();
+    warmSceneImages();
     updateAboutTabs(0);
     const initialOffset = getScrollGoal();
     const deepLink = window.scrollY > 4;
@@ -3355,11 +3952,34 @@ export function ConceptStory() {
         card.removeEventListener("click", onMoreCardClick);
       });
       morePagerButtons.forEach(button => button.removeEventListener("click", onMoreSelectClick));
+      moreRing.removeEventListener("pointerdown", onMorePointerDown);
+      moreRing.removeEventListener("pointerup", onMorePointerUp);
+      moreRing.removeEventListener("pointercancel", onMorePointerCancel);
+      sukoonScreens.forEach(screen => screen.removeEventListener("click", onSukoonSelectClick));
+      sukoonPagerButtons.forEach(button => button.removeEventListener("click", onSukoonPagerClick));
+      sukoonFan.removeEventListener("pointerdown", onSukoonPointerDown);
+      sukoonFan.removeEventListener("pointerup", onSukoonPointerUp);
+      sukoonFan.removeEventListener("pointercancel", onSukoonPointerCancel);
+      eduverseRoles.forEach(role => role.removeEventListener("click", onEduverseSelectClick));
+      sportlynkShotButtons.forEach(button => {
+        button.removeEventListener("click", onSportFanClick);
+        button.removeEventListener("error", onShotError, true);
+      });
+      if (fitExpandButton) fitExpandButton.removeEventListener("click", onExpandFitClick);
+      if (sukoonExpandButton) sukoonExpandButton.removeEventListener("click", onExpandSukoonClick);
+      if (eduverseExpandButton) eduverseExpandButton.removeEventListener("click", onExpandEduverseClick);
+      if (sportExpandButton) sportExpandButton.removeEventListener("click", onExpandSportClick);
       engineeringTabs.forEach(tab => tab.removeEventListener("click", onEngineeringTabClick));
       askPreviewButtons.forEach(button => button.removeEventListener("click", onAskPreviewClick));
       if (askOpenButton) askOpenButton.removeEventListener("click", onAskOpenClick);
       if (contactCopyButton) contactCopyButton.removeEventListener("click", onCopyEmailClick);
-      sportlynkFigures.forEach(figure => figure.removeEventListener("error", onShotError, true));
+      document.removeEventListener("pointerdown", onDocumentPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("wheel", onNavInterrupt);
+      window.removeEventListener("touchstart", onNavInterrupt);
+      window.removeEventListener("hashchange", onHashSync);
+      window.removeEventListener("popstate", onHashSync);
+      cancelNavScroll();
       clearFitHover();
       clearMoreHover();
       delete root.dataset.storyReady;
@@ -3379,12 +3999,32 @@ export function ConceptStory() {
               key={item.id}
               href={`#${item.id}`}
               data-story-nav
+              data-nav-id={item.id}
               aria-current={index === 0 ? "location" : undefined}
             >
               {item.label}
             </a>
           ))}
         </nav>
+        <details id="mobile-menu" ref={mobileMenuRef} className={styles.mobileMenu}>
+          <summary ref={mobileMenuButtonRef} className={styles.mobileMenuButton}>
+            <span className={styles.mobileMenuLabel}>Menu</span>
+            <span ref={mobileCurrentRef} className={styles.mobileMenuCurrent}>Home</span>
+          </summary>
+          <nav className={styles.mobileMenuPanel} aria-label="Mobile navigation">
+            {NAV_ITEMS.map((item, index) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                data-story-nav
+                data-nav-id={item.id}
+                aria-current={index === 0 ? "location" : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </details>
       </header>
       <main id="main-content" ref={rootRef} className={styles.story} tabIndex={-1} data-story-root>
         {NAV_ITEMS.map(item => (
@@ -3417,6 +4057,40 @@ export function ConceptStory() {
                 <span>PostgreSQL</span>
                 <span>Firebase</span>
               </div>
+              <div className={styles.heroActions}>
+                <a className={styles.heroResume} href={RESUME_HREF} download="Muhammad-Anees-CV.pdf">
+                  <Download size={16} strokeWidth={1.8} aria-hidden="true" />
+                  <span>{RESUME_LABEL}</span>
+                </a>
+                <div className={styles.heroSocials} aria-label="Social profiles">
+                  <a
+                    className={`${styles.heroSocial} ${styles.heroSocialGithub}`}
+                    href={GITHUB_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile (opens in a new tab)"
+                  >
+                    <span
+                      className={styles.heroSocialGlyph}
+                      style={{ "--tool-mark": "url(/brand/github.svg)" } as CSSProperties}
+                      aria-hidden="true"
+                    />
+                  </a>
+                  <a
+                    className={`${styles.heroSocial} ${styles.heroSocialLinkedin}`}
+                    href={LINKEDIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile (opens in a new tab)"
+                  >
+                    <span
+                      className={styles.heroSocialGlyph}
+                      style={{ "--tool-mark": "url(/brand/linkedin-glyph.svg)" } as CSSProperties}
+                      aria-hidden="true"
+                    />
+                  </a>
+                </div>
+              </div>
             </div>
             <Image
               ref={portraitRef}
@@ -3433,7 +4107,7 @@ export function ConceptStory() {
             />
             <ul ref={heroToolsRef} className={styles.heroTools} aria-label="Technologies I use">
               {HERO_TOOLS.map(tool => (
-                <li key={tool.name} className={styles.heroTool} data-hero-tool>
+                <li key={tool.name} className={styles.heroTool} data-hero-tool data-brand={tool.brand ?? undefined}>
                   <span
                     className={styles.heroToolGlyph}
                     style={{ "--tool-mark": `url(${tool.icon})` } as CSSProperties}
@@ -3445,215 +4119,92 @@ export function ConceptStory() {
             </ul>
           </section>
           <section
-            ref={fitSceneRef}
-            className={`${styles.scene} ${styles.fitScene}`}
-            aria-labelledby="story-fitpilot-title"
-            data-story-scene="fitpilot"
+            ref={aboutSceneRef}
+            className={`${styles.scene} ${styles.aboutScene}`}
+            aria-labelledby="story-about-title"
+            data-story-scene="about"
           >
-            <div ref={fitCopyRef} className={`${styles.copy} ${styles.fitCopy}`} data-story-fit-copy>
-              <p className={styles.fitKicker}>Solo project</p>
-              <h2 id="story-fitpilot-title">FitPilot</h2>
-              <p className={styles.fitLead}>
-                Offline-first fitness coaching. Food log, burn plan and AI help that sync when you&apos;re back online.
-              </p>
-              <ul className={styles.fitHighlights}>
-                <li>SQLite records and a durable sync queue with retry backoff; guest data merges at sign-in.</li>
-                <li>Flutter and Riverpod over pure Dart calculation engines, syncing local records to Supabase.</li>
-              </ul>
-              <div className={styles.tags}>
-                <span>Flutter</span>
-                <span>Dart</span>
-                <span>Riverpod</span>
-                <span>SQLite</span>
-                <span>Supabase</span>
-              </div>
-              <div className={styles.fitPicker} role="group" aria-label="Choose FitPilot screen">
-                {FITPILOT_SCREENS.map((screen, index) => (
+            <div ref={aboutCopyRef} className={`${styles.copy} ${styles.aboutCopy}`} data-story-about-copy>
+              <h2 id="story-about-title">About me</h2>
+              <p>BS Software Engineering student at COMSATS. One developer who builds, serves and tests.</p>
+              <div className={styles.aboutTabs} role="group" aria-label="Developer roles">
+                {ABOUT_ROLES.map((role, index) => (
                   <button
-                    key={screen.src}
+                    key={role.title}
                     type="button"
-                    className={styles.fitPick}
-                    data-fit-select={index}
-                    aria-pressed={index === 1 ? "true" : "false"}
+                    className={styles.roleTab}
+                    data-role-tab={index}
+                    aria-pressed={index === 0}
+                    aria-controls="story-role-card"
                   >
-                    {screen.label}
+                    {role.title}
                   </button>
                 ))}
               </div>
-              <div className={styles.fitActions}>
-                <Link className={styles.fitCta} href="/work/fitpilot">View case study</Link>
-                <a
-                  className={styles.fitGithub}
-                  href="https://github.com/Anees040/FitPilot"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View source on GitHub
-                </a>
-              </div>
             </div>
-            <div ref={fitFanRef} className={styles.fitFan} data-story-fit-fan>
-              {FITPILOT_SCREENS.map((screen, index) => (
-                <button
-                  key={screen.src}
-                  type="button"
-                  className={styles.fitScreen}
-                  data-fit-screen={index}
-                  data-selected={index === 1 ? "true" : "false"}
-                  aria-pressed={index === 1 ? "true" : "false"}
-                  aria-label={`Show ${screen.label} screen`}
+            <div ref={aboutStageRef} className={styles.aboutStage} data-story-about-stage>
+              <div className={styles.aboutVisual}>
+                <div
+                  className={styles.aboutOrbits}
+                  role="img"
+                  aria-label="GitHub and LinkedIn icons orbiting the portrait"
                 >
-                  <Image
-                    className={styles.fitScreenImage}
-                    src={screen.src}
-                    alt={screen.alt}
-                    fill
-                    sizes="(orientation: portrait) 44vw, 30vw"
-                    draggable={false}
-                  />
-                </button>
-              ))}
-            </div>
-          </section>
-          <section
-            ref={sukoonSceneRef}
-            className={`${styles.scene} ${styles.sukoonScene}`}
-            aria-labelledby="story-sukoon-title"
-            data-story-scene="sukoon"
-          >
-            <div ref={sukoonCopyRef} className={`${styles.copy} ${styles.fitCopy} ${styles.sukoonCopy}`} data-story-sukoon-copy>
-              <p className={styles.fitKicker}>Solo project</p>
-              <h2 id="story-sukoon-title">Sukoon</h2>
-              <p className={styles.fitLead}>
-                Prayer times, auto-silent mode and Qibla for 100 Pakistani cities, all without a connection.
-              </p>
-              <ul className={styles.fitHighlights}>
-                <li>Offline prayer times for 100 Pakistani cities, with English and Urdu/RTL support.</li>
-                <li>Native Kotlin alarms and DND auto-silence restore the previous state; 197 documented tests.</li>
-              </ul>
-              <div className={styles.tags}>
-                <span>Flutter</span>
-                <span>Dart</span>
-                <span>Kotlin</span>
-                <span>SQLite</span>
-              </div>
-              <div className={styles.fitActions}>
-                <Link className={styles.fitCta} href="/work/sukoon">View case study</Link>
-                <a
-                  className={styles.fitGithub}
-                  href="https://github.com/Anees040/sukoon"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View source on GitHub
-                </a>
-              </div>
-            </div>
-            <div ref={sukoonFanRef} className={styles.sukoonFan} data-story-sukoon-fan>
-              {SUKOON_SCREENS.map((screen, index) => (
-                <div key={screen.src} className={styles.sukoonScreen} data-sukoon-screen={index}>
-                  <Image
-                    className={styles.sukoonScreenImage}
-                    src={screen.src}
-                    alt={screen.alt}
-                    fill
-                    sizes="(orientation: portrait) 42vw, 24vw"
-                    draggable={false}
-                  />
+                  <span className={`${styles.aboutOrbit} ${styles.aboutOrbitOne}`} aria-hidden="true">
+                    <span className={`${styles.aboutOrbitIcon} ${styles.aboutOrbitGithub}`}>
+                      <span
+                        className={styles.aboutOrbitGlyph}
+                        style={{ "--tool-mark": "url(/brand/github.svg)" } as CSSProperties}
+                      />
+                    </span>
+                  </span>
+                  <span className={`${styles.aboutOrbit} ${styles.aboutOrbitTwo}`} aria-hidden="true">
+                    <span className={`${styles.aboutOrbitIcon} ${styles.aboutOrbitLinkedin}`}>
+                      <span
+                        className={styles.aboutOrbitGlyph}
+                        style={{ "--tool-mark": "url(/brand/linkedin-glyph.svg)" } as CSSProperties}
+                      />
+                    </span>
+                  </span>
                 </div>
-              ))}
-            </div>
-          </section>
-          <section
-            ref={eduverseSceneRef}
-            className={`${styles.scene} ${styles.eduverseScene}`}
-            aria-labelledby="story-eduverse-title"
-            data-story-scene="eduverse"
-          >
-            <div ref={eduverseCopyRef} className={`${styles.copy} ${styles.fitCopy} ${styles.eduverseCopy}`} data-story-eduverse-copy>
-              <p className={styles.fitKicker}>Semester project</p>
-              <h2 id="story-eduverse-title">EduVerse</h2>
-              <p className={styles.fitLead}>
-                I built EduVerse for my semester project: students learn, teachers publish and admins manage the same courses.
-              </p>
-              <ul className={styles.fitHighlights}>
-                <li>Named Flutter services share course records across student, teacher and admin views.</li>
-                <li>Quiz attempts link student, quiz and course, with time limits, attempt limits and publication state.</li>
-              </ul>
-              <div className={styles.tags}>
-                <span className={styles.tagWithIcon}>
-                  <span
-                    className={styles.tagIcon}
-                    style={{ "--tool-mark": "url(/brand/flutter.svg)" } as CSSProperties}
-                    aria-hidden="true"
-                  />
-                  Flutter
-                </span>
-                <span className={styles.tagWithIcon}>
-                  <span
-                    className={styles.tagIcon}
-                    style={{ "--tool-mark": "url(/brand/firebase.svg)" } as CSSProperties}
-                    aria-hidden="true"
-                  />
-                  Firebase
-                </span>
-                <span>Realtime DB</span>
-                <span className={styles.tagWithIcon}>
-                  <span
-                    className={styles.tagIcon}
-                    style={{ "--tool-mark": "url(/brand/nodejs.svg)" } as CSSProperties}
-                    aria-hidden="true"
-                  />
-                  Node.js
-                </span>
+                <Image
+                  className={styles.aboutPortrait}
+                  src="/assets/profile/photo.png"
+                  alt=""
+                  width={1268}
+                  height={1240}
+                  sizes="(orientation: portrait) 32vw, 17vw"
+                  loading="eager"
+                  fetchPriority="low"
+                  draggable={false}
+                />
               </div>
-              <div className={styles.fitActions}>
-                <Link className={styles.fitCta} href="/work/eduverse">View case study</Link>
-                <a
-                  className={styles.fitGithub}
-                  href="https://github.com/Anees040/EduVerse"
-                  target="_blank"
-                  rel="noopener noreferrer"
+              <div className={styles.aboutPanel}>
+                <div className={styles.aboutProgress} aria-hidden="true">
+                  <span ref={aboutProgressRef} />
+                </div>
+                <div
+                  ref={aboutCardRef}
+                  className={styles.roleCard}
+                  id="story-role-card"
+                  data-story-role-card
+                  role="group"
+                  aria-labelledby="story-role-title"
                 >
-                  View source on GitHub
-                </a>
+                  <div className={styles.roleCardMeta}>
+                    <span>Selected role</span>
+                    <span ref={aboutRoleIndexRef}>01 / 04</span>
+                  </div>
+                  <div ref={aboutRoleBodyRef} className={styles.roleBody} aria-live="polite">
+                    <h3 ref={aboutRoleTitleRef} id="story-role-title">{ABOUT_ROLES[0].title}</h3>
+                    <p ref={aboutRoleDescriptionRef}>{ABOUT_ROLES[0].description}</p>
+                    <div ref={aboutRoleTagsRef} className={`${styles.tags} ${styles.roleTags}`}>
+                      {ABOUT_ROLES[0].tags.map(tag => (
+                        <span key={tag}>{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div
-              ref={eduverseFanRef}
-              className={styles.eduverseFan}
-              data-story-eduverse-fan
-              role="group"
-              aria-label="EduVerse student, teacher and admin screens"
-            >
-              {EDUVERSE_ROLES.map((role, index) => (
-                <figure
-                  key={role.label}
-                  className={styles.eduverseRole}
-                  data-eduverse-role={index}
-                  data-face="front"
-                >
-                  <Image
-                    className={styles.eduverseFace}
-                    src={role.front.src}
-                    alt={role.front.alt}
-                    fill
-                    sizes="(orientation: portrait) 18vw, 22vw"
-                    data-eduverse-face="front"
-                    draggable={false}
-                  />
-                  <Image
-                    className={styles.eduverseFace}
-                    src={role.back.src}
-                    alt={role.back.alt}
-                    fill
-                    sizes="(orientation: portrait) 18vw, 22vw"
-                    data-eduverse-face="back"
-                    draggable={false}
-                  />
-                  <figcaption className={styles.srOnly}>{role.label}</figcaption>
-                </figure>
-              ))}
             </div>
           </section>
           <section
@@ -3704,34 +4255,301 @@ export function ConceptStory() {
                 <Link className={styles.fitCta} href={SPORTLYNK_PROJECT?.caseStudyHref ?? "/work/sportlynk"}>
                   View case study
                 </Link>
+                <button
+                  type="button"
+                  className={styles.fitGithub}
+                  onClick={() => setSportExplorerOpen(true)}
+                >
+                  Explore {sportlynkScreenshots.length} screens
+                </button>
+                <button type="button" className={styles.fitGithub} data-sport-expand>Expand screen</button>
                 <span className={styles.fitStatus}>In development · Team project</span>
               </div>
             </div>
-            {SPORTLYNK_SCREENSHOTS.length > 0 ? (
+            {SPORTLYNK_FAN_SCREENS.length > 0 ? (
               <div ref={sportlynkShotsRef} className={styles.sportlynkShots} data-story-sportlynk-shots>
-                {SPORTLYNK_SCREENSHOTS.slice(0, 3).map((shot, index) => {
+                {SPORTLYNK_FAN_SCREENS.map((shot, index) => {
                   const isLandscape = shot.width > shot.height;
+                  const delta = (sportFanSelected - index + SPORTLYNK_FAN_SCREENS.length) % SPORTLYNK_FAN_SCREENS.length;
+                  const slot = delta === 0 ? "center" : delta === 1 ? "right" : "left";
                   return (
-                    <figure
-                      key={shot.src}
+                    <button
+                      key={shot.id}
+                      type="button"
                       className={styles.sportlynkShot}
+                      data-sportlynk-shot={index}
                       data-shot-index={index}
                       data-shot-format={isLandscape ? "landscape" : "portrait"}
                       data-shot-kind={isLandscape ? "web" : "mobile"}
-                      data-sportlynk-shot
+                      data-slot={slot}
+                      data-selected={index === sportFanSelected}
+                      aria-pressed={index === sportFanSelected}
+                      aria-label={`${index === sportFanSelected ? "Selected" : "Show"} ${shot.caption ?? shot.alt}`}
                     >
                       <Image
                         src={shot.src}
                         alt={shot.alt}
                         fill
                         sizes={isLandscape ? "(orientation: portrait) 90vw, 37vw" : "(orientation: portrait) 32vw, 14vw"}
+                        loading="eager"
+                        fetchPriority="low"
                         draggable={false}
                       />
-                    </figure>
+                    </button>
                   );
                 })}
               </div>
             ) : null}
+          </section>
+          <section
+            ref={fitSceneRef}
+            className={`${styles.scene} ${styles.fitScene}`}
+            aria-labelledby="story-fitpilot-title"
+            data-story-scene="fitpilot"
+          >
+            <div ref={fitCopyRef} className={`${styles.copy} ${styles.fitCopy}`} data-story-fit-copy>
+              <p className={styles.fitKicker}>Solo project</p>
+              <h2 id="story-fitpilot-title">FitPilot</h2>
+              <p className={styles.fitLead}>
+                Offline-first fitness coaching. Food log, burn plan and AI help that sync when you&apos;re back online.
+              </p>
+              <ul className={styles.fitHighlights}>
+                <li>SQLite records and a durable sync queue with retry backoff; guest data merges at sign-in.</li>
+                <li>Flutter and Riverpod over pure Dart calculation engines, syncing local records to Supabase.</li>
+              </ul>
+              <div className={styles.tags}>
+                <span>Flutter</span>
+                <span>Dart</span>
+                <span>Riverpod</span>
+                <span>SQLite</span>
+                <span>Supabase</span>
+              </div>
+              <div className={styles.fitPicker} role="group" aria-label="Choose FitPilot screen">
+                {FITPILOT_SCREENS.map((screen, index) => (
+                  <button
+                    key={screen.src}
+                    type="button"
+                    className={styles.fitPick}
+                    data-fit-select={index}
+                    aria-pressed={index === fitSelected}
+                  >
+                    {screen.label}
+                  </button>
+                ))}
+              </div>
+              <div className={styles.fitActions}>
+                <Link className={styles.fitCta} href="/work/fitpilot">View case study</Link>
+                <button type="button" className={styles.fitGithub} data-fit-expand>Expand screen</button>
+                <a
+                  className={styles.fitGithub}
+                  href="https://github.com/Anees040/FitPilot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View source on GitHub
+                </a>
+              </div>
+            </div>
+            <div ref={fitFanRef} className={styles.fitFan} data-story-fit-fan>
+              {FITPILOT_SCREENS.map((screen, index) => (
+                <button
+                  key={screen.src}
+                  type="button"
+                  className={styles.fitScreen}
+                  data-fit-screen={index}
+                  data-selected={index === fitSelected}
+                  aria-pressed={index === fitSelected}
+                  aria-label={`${index === fitSelected ? "Selected" : "Show"} ${screen.label} screen`}
+                >
+                  <Image
+                    className={styles.fitScreenImage}
+                    src={screen.src}
+                    alt={screen.alt}
+                    fill
+                    sizes="(orientation: portrait) 44vw, 30vw"
+                    loading="eager"
+                    fetchPriority="low"
+                    draggable={false}
+                  />
+                </button>
+              ))}
+            </div>
+          </section>
+          <section
+            ref={sukoonSceneRef}
+            className={`${styles.scene} ${styles.sukoonScene}`}
+            aria-labelledby="story-sukoon-title"
+            data-story-scene="sukoon"
+          >
+            <div ref={sukoonCopyRef} className={`${styles.copy} ${styles.fitCopy} ${styles.sukoonCopy}`} data-story-sukoon-copy>
+              <p className={styles.fitKicker}>Solo project</p>
+              <h2 id="story-sukoon-title">Sukoon</h2>
+              <p className={styles.fitLead}>
+                Prayer times, auto-silent mode and Qibla for 100 Pakistani cities, all without a connection.
+              </p>
+              <ul className={styles.fitHighlights}>
+                <li>Offline prayer times for 100 Pakistani cities, with English and Urdu/RTL support.</li>
+                <li>Native Kotlin alarms and DND auto-silence restore the previous state; 197 documented tests.</li>
+              </ul>
+              <div className={styles.tags}>
+                <span>Flutter</span>
+                <span>Dart</span>
+                <span>Kotlin</span>
+                <span>SQLite</span>
+              </div>
+              <div className={styles.fitActions}>
+                <Link className={styles.fitCta} href="/work/sukoon">View case study</Link>
+                <button type="button" className={styles.fitGithub} data-sukoon-expand>Expand screen</button>
+                <a
+                  className={styles.fitGithub}
+                  href="https://github.com/Anees040/sukoon"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View source on GitHub
+                </a>
+              </div>
+            </div>
+            <div ref={sukoonFanRef} className={styles.sukoonFan} data-story-sukoon-fan>
+              {SUKOON_SCREENS.map((screen, index) => (
+                <button
+                  key={screen.src}
+                  type="button"
+                  className={styles.sukoonScreen}
+                  data-sukoon-screen={index}
+                  data-selected={index === 0}
+                  aria-pressed={index === 0}
+                  aria-label={`Show ${screen.label} screen`}
+                >
+                  <Image
+                    className={styles.sukoonScreenImage}
+                    src={screen.src}
+                    alt={screen.alt}
+                    fill
+                    sizes="(orientation: portrait) 42vw, 24vw"
+                    loading="eager"
+                    fetchPriority="low"
+                    draggable={false}
+                  />
+                </button>
+              ))}
+            </div>
+            <div className={styles.sukoonPager} role="group" aria-label="Choose Sukoon screen">
+              {SUKOON_SCREENS.map((screen, index) => (
+                <button
+                  key={screen.src}
+                  type="button"
+                  className={styles.sukoonDot}
+                  data-sukoon-select={index}
+                  data-selected={index === 0}
+                  aria-pressed={index === 0}
+                  aria-label={`Show ${screen.label} screen`}
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </button>
+              ))}
+            </div>
+          </section>
+          <section
+            ref={eduverseSceneRef}
+            className={`${styles.scene} ${styles.eduverseScene}`}
+            aria-labelledby="story-eduverse-title"
+            data-story-scene="eduverse"
+          >
+            <div ref={eduverseCopyRef} className={`${styles.copy} ${styles.fitCopy} ${styles.eduverseCopy}`} data-story-eduverse-copy>
+              <p className={styles.fitKicker}>Semester project</p>
+              <h2 id="story-eduverse-title">EduVerse</h2>
+              <p className={styles.fitLead}>
+                I built EduVerse for my semester project: students learn, teachers publish and admins manage the same courses.
+              </p>
+              <ul className={styles.fitHighlights}>
+                <li>Named Flutter services share course records across student, teacher and admin views.</li>
+                <li>Quiz attempts link student, quiz and course, with time limits, attempt limits and publication state.</li>
+              </ul>
+              <div className={styles.tags}>
+                <span className={styles.tagWithIcon}>
+                  <span
+                    className={styles.tagIcon}
+                    style={{ "--tool-mark": "url(/brand/flutter.svg)" } as CSSProperties}
+                    aria-hidden="true"
+                  />
+                  Flutter
+                </span>
+                <span className={styles.tagWithIcon}>
+                  <span
+                    className={styles.tagIcon}
+                    style={{ "--tool-mark": "url(/brand/firebase.svg)" } as CSSProperties}
+                    aria-hidden="true"
+                  />
+                  Firebase
+                </span>
+                <span>Realtime DB</span>
+                <span className={styles.tagWithIcon}>
+                  <span
+                    className={styles.tagIcon}
+                    style={{ "--tool-mark": "url(/brand/nodejs.svg)" } as CSSProperties}
+                    aria-hidden="true"
+                  />
+                  Node.js
+                </span>
+              </div>
+              <div className={styles.fitActions}>
+                <Link className={styles.fitCta} href="/work/eduverse">View case study</Link>
+                <button type="button" className={styles.fitGithub} data-eduverse-expand>Expand screen</button>
+                <a
+                  className={styles.fitGithub}
+                  href="https://github.com/Anees040/EduVerse"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View source on GitHub
+                </a>
+              </div>
+            </div>
+            <div
+              ref={eduverseFanRef}
+              className={styles.eduverseFan}
+              data-story-eduverse-fan
+              role="group"
+              aria-label="EduVerse student, teacher and admin screens"
+            >
+              {EDUVERSE_ROLES.map((role, index) => (
+                <button
+                  key={role.label}
+                  type="button"
+                  className={styles.eduverseRole}
+                  data-eduverse-role={index}
+                  data-face="front"
+                  data-selected="false"
+                  aria-pressed={false}
+                  aria-label={`${role.label} screens`}
+                >
+                  <Image
+                    className={styles.eduverseFace}
+                    src={role.front.src}
+                    alt={role.front.alt}
+                    fill
+                    sizes="(orientation: portrait) 18vw, 22vw"
+                    data-eduverse-face="front"
+                    loading="eager"
+                    fetchPriority="low"
+                    draggable={false}
+                  />
+                  <Image
+                    className={styles.eduverseFace}
+                    src={role.back.src}
+                    alt={role.back.alt}
+                    fill
+                    sizes="(orientation: portrait) 18vw, 22vw"
+                    data-eduverse-face="back"
+                    loading="eager"
+                    fetchPriority="low"
+                    draggable={false}
+                  />
+                  <span className={styles.srOnly}>{role.label}</span>
+                </button>
+              ))}
+            </div>
           </section>
           <section
             ref={moreSceneRef}
@@ -3761,9 +4579,16 @@ export function ConceptStory() {
                 <span ref={moreIndexRef}>01 / {String(MORE_PROJECT_COUNT).padStart(2, "0")}</span> selected
               </p>
             </div>
-            <div ref={moreRingRef} className={styles.moreRing} data-story-more-ring role="list" aria-label="Additional projects">
+            <div ref={moreRingRef} className={styles.moreRing} data-story-more-ring data-layout="ring" role="list" aria-label="Additional projects">
               {MORE_PROJECTS.map((project, index) => (
-                <article key={project.id} className={styles.moreCard} data-more-card={index} role="listitem">
+                <article
+                  key={project.id}
+                  className={styles.moreCard}
+                  data-more-card={index}
+                  data-active={index === 0}
+                  role="listitem"
+                  aria-label={`${project.name} project`}
+                >
                   <div className={styles.moreCardMedia}>
                     {project.images?.[0] ? (
                       <Image
@@ -3772,6 +4597,8 @@ export function ConceptStory() {
                         alt={project.images[0].alt}
                         fill
                         sizes="(orientation: portrait) 60vw, 18vw"
+                        loading="eager"
+                        fetchPriority="low"
                         draggable={false}
                       />
                     ) : (
@@ -3878,7 +4705,7 @@ export function ConceptStory() {
               <article className={styles.proofCard} data-proof-card={0}>
                 <span className={styles.proofKicker}>Education</span>
                 <b>COMSATS</b>
-                <p>BS Software Engineering, 2023–2027 · In progress.</p>
+                <p>BS Software Engineering, 2023–2027 · In Progress.</p>
               </article>
               <article className={styles.proofCard} data-proof-card={1}>
                 <span className={styles.proofKicker}>Internship</span>
@@ -3971,8 +4798,37 @@ export function ConceptStory() {
               <h2 id="story-contact-title">Let&apos;s build<br />something.</h2>
               <p className={styles.fitLead}>Open to Flutter, backend and QA roles.</p>
               <div className={styles.contactLinks}>
-                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-                <a href="https://github.com/Anees040" target="_blank" rel="noopener noreferrer">github.com/Anees040</a>
+                <a className={styles.contactEmail} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                <div className={styles.contactSocials} role="group" aria-label="Social profiles">
+                  <a
+                    className={`${styles.contactSocial} ${styles.contactSocialGithub}`}
+                    href={GITHUB_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile (opens in a new tab)"
+                  >
+                    <span
+                      className={styles.socialGlyph}
+                      style={{ "--tool-mark": "url(/brand/github.svg)" } as CSSProperties}
+                      aria-hidden="true"
+                    />
+                    <span>GitHub</span>
+                  </a>
+                  <a
+                    className={`${styles.contactSocial} ${styles.contactSocialLinkedin}`}
+                    href={LINKEDIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn profile (opens in a new tab)"
+                  >
+                    <span
+                      className={styles.socialGlyph}
+                      style={{ "--tool-mark": "url(/brand/linkedin-glyph.svg)" } as CSSProperties}
+                      aria-hidden="true"
+                    />
+                    <span>LinkedIn</span>
+                  </a>
+                </div>
               </div>
             </div>
             <div ref={contactEnvelopeRef} className={styles.contactEnvelope} data-story-contact-envelope aria-label="Contact card">
@@ -3982,49 +4838,55 @@ export function ConceptStory() {
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
                 <div className={styles.contactLetterActions}>
                   <button type="button" data-copy-email>Copy email</button>
-                  <a href="https://github.com/Anees040" target="_blank" rel="noopener noreferrer">GitHub</a>
+                  <a className={styles.resumeAction} href={RESUME_HREF} download="Muhammad-Anees-CV.pdf">
+                    <Download size={14} strokeWidth={1.8} aria-hidden="true" />
+                    <span>{RESUME_LABEL}</span>
+                  </a>
                 </div>
               </div>
               <div ref={contactFrontRef} className={styles.contactFront} />
               <div ref={contactFlapRef} className={styles.contactFlap} />
             </div>
           </section>
-          <section
-            ref={aboutSceneRef}
-            className={`${styles.scene} ${styles.aboutScene}`}
-            aria-labelledby="story-about-title"
-            data-story-scene="about"
-          >
-            <div ref={aboutCopyRef} className={`${styles.copy} ${styles.aboutCopy}`} data-story-about-copy>
-              <h2 id="story-about-title">About me</h2>
-              <p>BS Software Engineering student at COMSATS. One developer who builds, serves and tests.</p>
-              <div className={styles.aboutTabs} role="group" aria-label="Developer roles">
-                {ABOUT_ROLES.map((role, index) => (
-                  <button
-                    key={role.title}
-                    type="button"
-                    className={styles.roleTab}
-                    data-role-tab={index}
-                    aria-pressed={index === 0 ? "true" : "false"}
-                    aria-controls="story-role-card"
-                  >
-                    {role.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div ref={aboutCardRef} className={styles.roleCard} id="story-role-card" data-story-role-card>
-              <b ref={aboutRoleTitleRef}>{ABOUT_ROLES[0].title}</b>
-              <p ref={aboutRoleDescriptionRef}>{ABOUT_ROLES[0].description}</p>
-              <div ref={aboutRoleTagsRef} className={`${styles.tags} ${styles.roleTags}`}>
-                {ABOUT_ROLES[0].tags.map(tag => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
-            </div>
-          </section>
         </div>
       </main>
+      {fitLightbox !== null ? (
+        <ScreenshotLightbox
+          images={FITPILOT_VIEWER}
+          index={fitLightbox}
+          onIndexChange={setFitLightbox}
+          onClose={() => setFitLightbox(null)}
+          title="FitPilot screenshots"
+        />
+      ) : null}
+      {sukoonLightbox !== null ? (
+        <ScreenshotLightbox
+          images={SUKOON_VIEWER}
+          index={sukoonLightbox}
+          onIndexChange={setSukoonLightbox}
+          onClose={() => setSukoonLightbox(null)}
+          title="Sukoon screenshots"
+        />
+      ) : null}
+      {eduverseLightbox !== null ? (
+        <ScreenshotLightbox
+          images={EDUVERSE_ALL_SCREENS}
+          index={eduverseLightbox.back ? eduverseLightbox.index * 2 + 1 : eduverseLightbox.index * 2}
+          onIndexChange={next => setEduverseLightbox({ index: Math.floor(next / 2), back: next % 2 === 1 })}
+          onClose={() => setEduverseLightbox(null)}
+          title="EduVerse screenshots"
+        />
+      ) : null}
+      {sportLightbox !== null ? (
+        <ScreenshotLightbox
+          images={sportlynkScreenshots}
+          index={sportLightbox}
+          onIndexChange={setSportLightbox}
+          onClose={() => setSportLightbox(null)}
+          title="SportLynk screenshots"
+        />
+      ) : null}
+      {sportExplorerOpen ? <SportLynkScreenshotExplorer onClose={() => setSportExplorerOpen(false)} /> : null}
     </>
   );
 }

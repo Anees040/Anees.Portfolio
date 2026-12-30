@@ -33,6 +33,9 @@
 .case-study .feature-stories h3 { font: 400 clamp(2rem, 3vw, 3rem)/1.15 var(--font-instrument-serif), serif; max-inline-size: 18ch; }
 .case-study .feature-stories p { max-inline-size: 65ch; line-height: 1.8; margin: 0; }
 .case-study .feature-stories .text-link { grid-column: 2; justify-self: start; margin-block-start: .75rem; }
+.case-study .feature-stories .story-point-figure { grid-column: 2; margin: 1.25rem 0 0; }
+.case-study .feature-stories .story-point-figure img { display: block; inline-size: auto; max-inline-size: min(100%, 460px); block-size: auto; max-block-size: min(34rem, 80svh); object-fit: contain; border: 1px solid var(--color-border-strong); border-radius: 14px; background: #1d1916; }
+.case-study .feature-stories .story-point-figure figcaption { margin-block-start: .5rem; color: var(--color-text-secondary); font-size: .8rem; }
 .case-experience { padding-block: var(--section-space) 2rem; }
 .case-experience > h2 { max-inline-size: 20ch; }
 .case-journey { list-style: none; padding: 0; margin: 3rem 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 4rem; }
@@ -81,6 +84,7 @@
   .case-sportlynk .sportlynk-preview { min-block-size: 24rem; }
   .case-study .feature-stories article { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .case-study .feature-stories .text-link { grid-column: 1; }
+  .case-study .feature-stories .story-point-figure { grid-column: 1; }
   .case-journey, .case-challenges .story-points { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
   .case-study .project-gallery { grid-template-columns: minmax(0, 1fr); gap: 3rem; justify-items: center; }
   .case-study .project-gallery { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; padding: .4rem; scrollbar-width: thin; }

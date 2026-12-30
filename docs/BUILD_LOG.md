@@ -419,3 +419,33 @@ The independent finish reviewer inspected source and all 26 valid captures, retu
 - `npm run typecheck` pass; ESLint on changed files pass; `npm run build` pass (Next.js 16.4.6; `/` static, four case-study routes, `/api/ask-anees` dynamic).
 - After the additional 25-file legacy removal, `npm run typecheck` and `npm run build` passed again, and the final focused browser run re-verified three-host hydration, scene interactions, work routes, mobile/reduced-motion and a live Ask Anees answer.
 - Limits: full E2E suite intentionally not run (historical specs target the retired homepage and were not migrated); no physical device, Safari, Firefox or screen-reader session.
+
+## Cinematic refinement — 30 December 2026
+
+### Scope
+
+Owner-directed refinement of the promoted cinematic homepage only: SportLynk priority and screenshot explorer, About interaction redesign, smoother navigation scrolling, Journey ordering and walk cycle, social icons, resume download, mobile navigation/Contact/More Projects fixes, screenshot interactivity/lightbox and responsive hardening. Background particle system and Ask Anees were not modified.
+
+### Changes
+
+- Flagship Work order is now SportLynk, FitPilot, Sukoon, EduVerse (scene timeline, identifiers, nav and active-project state updated; More Projects stays after all four).
+- Inspected 39 genuine SportLynk images from `Anees040/SportLynk` and local assets; selected 17 privacy-safe, non-duplicate screens in `lib/sportlynk-screenshots.ts` (10 new WebP files in `public/projects/sportlynk/`). Added `components/portfolio/screenshot-viewer.tsx` / `.module.css`: category-filtered thumbnail explorer (All Screens, Mobile App, Venue Discovery & Booking, Players & Matchmaking, Tournaments, Venue Owner Dashboard, Admin Dashboard), full-size dialog viewer with Previous/Next, counter, keyboard arrows, Escape, touch swipe, scroll lock and focus restoration. Existing three-screen fan remains the opening composition and all four fans/buttons are selectable with full-size viewing. `/work/sportlynk` gallery uses the broader collection.
+- About: removed the 3D flip entirely; replaced with a scroll-responsive editorial role stage (Flutter Developer default, scroll progress advances Backend/SQA/Full-Stack, manual tab selection suppresses auto override, re-entry resets to Flutter Developer, staggered tag reveal, reduced-motion safe). Mobile uses a stacked layout without a long pinned trap.
+- Navigation: single rAF scroll system on the homepage with cubic ease-in-out, distance-responsive duration (`520 + distance * 0.26`, clamped 650–6200ms), frame-delta clamp (50ms) so dropped frames do not skip scenes, wheel/touch/key/pointer interruption, hash history preserved. Fresh deep links (`/#about`, `/#work`, `/#journey`, `/#contact`) snap to the exact section before measurement.
+- Journey: order is APS Pothwar, Intermediate, CodeAlpha, COMSATS Career Expo, SportLynk, then final milestone COMSATS University Islamabad — BS Software Engineering, 2023–2027 · In Progress. Walk cycle is driven by travelled distance (stride/lean eased from timeline progress) rather than wall-clock time, preserving the existing character.
+- GitHub and LinkedIn brand SVGs added under `public/brand/`; Contact uses brand-coloured icon links (`https://github.com/Anees040`, `https://www.linkedin.com/in/muhammadanees511/`), and compact brand-coloured social orbits around the Hero/About portrait respect reduced motion.
+- Resume: Hero and Contact link `/files/Muhammad-Anees-CV.pdf` with `download="Muhammad-Anees-CV.pdf"` (verified 200, `application/pdf`, 303,368 bytes, `%PDF`). Three untracked role-specific PDFs also sit in `public/files/` but are not linked or referenced.
+- Mobile: native `<details>` menu below 600px with 44px targets, Escape close/focus restore, active state and safe-area handling; Contact mobile portrait stacking recalculated to remove overlap; More Projects switches to a compact single-card presentation at narrow widths with swipe/pager; short-landscape rules added for 568×320, 667×375, 740×360.
+- Navigation stall root causes fixed: removed ~16 `will-change` layer promotions, moved dust sampling to a `willReadFrequently` context, eagerly warmed/decoded scene images (`fetchPriority="low"`) so hidden scenes do not decode mid-navigation.
+
+### Verification (30 December 2026)
+
+- `npm run typecheck` pass; ESLint on changed files pass; `npm run build` pass (re-run after final edits).
+- Local Chrome via Playwright on `http://localhost:3200/`: hydrated, zero console/page errors, zero failed requests or ≥400 responses; `/concept` 307 → `/`; `/concept#work` → `/#work`.
+- Focused desktop runs: About default/scroll/manual/reset without flip, SportLynk first flagship, fan selection, 17-image explorer categories/filtering/full-size next/swipe/close/focus restoration, FitPilot/Sukoon/EduVerse selection and lightboxes, Journey final COMSATS milestone, Contact brand colours/copy email, resume download (303,368 bytes PDF), Ask Anees preview switch and dialog open/close.
+- Navigation run: transitions Home↔About/Work/Engineering/Contact and Contact→Work all settled on the exact target section/hash with intermediate scenes rendered; wheel and PageDown interrupts stopped the animation; fresh deep links `/#about`, `/#work`, `/#journey`, `/#contact` landed immediately at exact targets.
+- Touch-emulated mobile runs (390×844): menu navigation, About tap, SportLynk tap + lightbox + swipe, explorer, FitPilot picker/lightbox, Sukoon pager/swipe, EduVerse tap, More Projects 3↔4, Contact non-overlap; zero errors.
+- Responsive matrix: 22 viewports checked (568×320, 740×360, 320×568, 340×640, 360×780, 375×667, 390×844, 393×852, 412×915, 430×932, 600×960, 768×1024, 820×1180, 1024×768, 1280×800, 1366×768, 1440×900, 1600×900, 1920×1080, 844×390, 932×430, 667×375): no horizontal overflow, no console errors, no Contact intersections.
+- Reduced motion: `data-story-reduced="true"`, intro settled, orbit animations disabled, nav snaps, live `emulateMedia` change restores/removes orbit animation.
+- Routes: `/work/sportlynk`, `/work/fitpilot`, `/work/sukoon`, `/work/eduverse` return 200 with correct h1 and case-study gallery lightboxes; unknown slug 404; `GET /api/ask-anees` 200 `available: true`.
+- Limits: full historical E2E suite intentionally not run; no physical-device, Safari, Firefox or screen-reader session. First cold navigation in a fresh browser can still show a brief image-decode frame spike; warm runs measured mostly 17–33ms frames.

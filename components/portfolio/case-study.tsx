@@ -15,7 +15,15 @@ import { ScrollSceneProvider } from "./scroll-scene-provider";
 import "./case-story.css";
 
 function StoryPoints({ points, className = "" }: { points: StoryPoint[]; className?: string }) {
-  return <div className={"story-points " + className}>{points.map(point => <article key={point.title}><h3>{point.title}</h3><p>{point.body}</p>{point.evidence && <a className="text-link" href={point.evidence.href}><span>{point.evidence.label}</span><ArrowUpRight size={16} aria-hidden="true" /></a>}</article>)}</div>;
+  return <div className={"story-points " + className}>{points.map(point => <article key={point.title}>
+    <h3>{point.title}</h3>
+    <p>{point.body}</p>
+    {point.image && <figure className="story-point-figure">
+      <Image src={point.image.src} width={point.image.width} height={point.image.height} alt={point.image.alt} sizes="(max-width: 767px) 88vw, (max-width: 1279px) 38vw, 460px" />
+      <figcaption>{point.image.caption}</figcaption>
+    </figure>}
+    {point.evidence && <a className="text-link" href={point.evidence.href}><span>{point.evidence.label}</span><ArrowUpRight size={16} aria-hidden="true" /></a>}
+  </article>)}</div>;
 }
 
 export function CaseStudyPage({ study }: { study: CaseStudy }) {

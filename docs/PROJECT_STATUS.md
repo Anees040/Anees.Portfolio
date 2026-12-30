@@ -1,5 +1,13 @@
 # Project status
 
+## Cinematic refinement — 30 December 2026
+
+- Flagship Work order is now SportLynk, FitPilot, Sukoon, EduVerse (timeline, active state, navigation and transitions moved together; More Projects remains last). SportLynk opens on the three-screen fan and adds a 17-image, 7-category screenshot explorer with a full-size viewer (keyboard, Escape, swipe, counter, focus restoration); `/work/sportlynk` uses the broader collection.
+- About flip removed and replaced by a scroll-responsive editorial role stage (Flutter Developer default; manual selection suppresses scroll override; clean reset on return; stacked mobile layout). Navigation uses one distance-eased rAF scroll (650–6200ms), is interruptible, preserves hashes and snaps fresh deep links. Journey ends at COMSATS University Islamabad — BS Software Engineering, 2023–2027 · In Progress, with a distance-driven walk cycle.
+- Contact and Hero/About orbits use genuine GitHub/LinkedIn brand marks and verified links (`https://github.com/Anees040`, `https://www.linkedin.com/in/muhammadanees511/`). Resume download points to `/files/Muhammad-Anees-CV.pdf` (verified 200 PDF, 303,368 bytes). Three additional untracked role-specific CV PDFs remain unlinked in `public/files/`.
+- Mobile: native `<details>` navigation below 600px, Contact portrait overflow fixed, compact single-card More Projects presentation with swipe/pager, and short-landscape rules. Background particles and Ask Anees untouched.
+- Verification: typecheck, changed-file ESLint and production build pass. Local Chrome checks cover hydration on localhost/127.0.0.1, `/concept` redirect, desktop interactions, lightboxes/explorer, navigation transitions and interrupts, deep links, touch-emulated mobile, 22-viewport responsive matrix, reduced motion, four `/work/*` routes, unknown-slug 404, resume download and Ask Anees preview/dialog. Full historical E2E suite not run; no physical-device, Safari, Firefox or screen-reader check. Cold-start navigation can still show one brief image-decode frame spike.
+
 ## Cinematic homepage promotion - 30 December 2026
 
 - The cinematic Concept Story is now the single homepage at `/`; `app/page.tsx` renders `ConceptStory` with the story metadata. The retired Copper Atelier homepage components were removed from the active route (30 old-home closure files plus 25 additional unreferenced legacy portfolio files deleted after a reverse-dependency audit; every remaining component is reachable from an active route or shared module).

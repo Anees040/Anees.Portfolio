@@ -15,6 +15,8 @@ export const profileContent: ProfileContent = {
   building: "I’m developing SportLynk with my Final Year Project team, focused on sports venue booking and competitive matchmaking.",
   direction: "Building reliable mobile products and the backend systems behind them, with software quality built into the process.",
   photograph: { src: "/assets/profile/photo.png", width: 1268, height: 1240, alt: "Photograph of Muhammad Anees.", caption: "Muhammad Anees, software developer and student." },
+  resume: { href: "/files/Muhammad-Anees-CV.pdf", label: "Download Resume" },
+  linkedin: "https://www.linkedin.com/in/muhammadanees511/",
 };
 
 export type ExperienceEntry = {

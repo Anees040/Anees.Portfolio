@@ -1,6 +1,8 @@
+import { getSportLynkScreenshot } from "./sportlynk-screenshots";
+
 export type ProjectSlug = "sportlynk" | "fitpilot" | "sukoon" | "eduverse";
 export type StoryImage = { src: string; width: number; height: number; alt: string; caption: string };
-export type StoryPoint = { title: string; body: string; evidence?: { label: string; href: string } };
+export type StoryPoint = { title: string; body: string; evidence?: { label: string; href: string }; image?: StoryImage };
 export type ArchitectureNode = StoryPoint & { technology: string };
 export type CaseStudy = {
   slug: ProjectSlug; name: string; category: string; status: string; statusDetail: string;
@@ -18,6 +20,25 @@ const sourceRevisions = {
 } as const;
 const repo = (name: keyof typeof sourceRevisions, path: string) => ({ label: "Explore the technical detail", href: "https://github.com/Anees040/" + name + "/blob/" + sourceRevisions[name] + "/" + path });
 const shot = (name: string, width: number, height: number, alt: string, caption: string): StoryImage => ({ src: "/projects/stories/" + name + ".webp", width, height, alt, caption });
+const sportLynkShot = (id: string): StoryImage => {
+  const screen = getSportLynkScreenshot(id);
+  if (!screen) throw new Error(`Missing SportLynk screenshot: ${id}`);
+  return screen;
+};
+const sportLynkShots = [
+  "mobile-venue-booking",
+  "mobile-play-hub",
+  "mobile-my-bookings",
+  "mobile-tournament-overview",
+  "mobile-owner-venues",
+  "mobile-owner-schedule",
+  "mobile-owner-manage-venue",
+  "web-owner-tournaments",
+  "web-owner-player-check-in",
+  "web-owner-financial-reports",
+  "web-admin-overview",
+  "web-admin-service-health",
+].map(sportLynkShot);
 
 export const caseStudies: CaseStudy[] = [
   {
@@ -32,11 +53,11 @@ export const caseStudies: CaseStudy[] = [
     goals: ["Start with indoor football and cricket rather than every sport at once.", "Connect venue availability with the people and teams who want to play.", "Make the state of a booking clear to players and ground owners.", "Treat competition, payments and check-in as connected product responsibilities."],
     implementation: "We are still developing SportLynk. Player and owner workflows, team organization and competitive play belong to our product scope. The module descriptions below describe that scope; they do not mean every capability is complete. The product maps are conceptual and do not claim every module is complete.",
     features: [
-      { title: "Players, profiles and discovery", body: "I want a player to move from an account and profile to nearby venues with usable availability information. The initial indoor football and cricket focus gives us a concrete set of booking needs. Profiles also connect to team participation and competitive play. Current status: part of the product under development." },
-      { title: "The ground owner’s side", body: "An owner needs to manage availability and incoming reservations, rather than answer the same questions across separate conversations. We are working toward a clear management experience that connects the owner’s schedule to what players can request. Current status: product scope under development." },
-      { title: "Teams, captains and invitations", body: "A team is a relationship between people, not just a name on a match. Captains, membership and invitations need clear responsibilities, including what happens when someone joins or leaves. These relationships are part of our intended team experience; I’m not claiming every invitation or membership flow is finished." },
-      { title: "Matching and competitive rankings", body: "Finding an opponent should connect to the people and teams who actually want to play. Player and team rankings are part of that direction. I’m treating skill logic as an engineering concern: the inputs, eligible results and update rules need to be explainable. No completed ranking algorithm or live matchmaking service is claimed here." },
-      { title: "Tournaments and a booking lifecycle", body: "Tournament organization extends the coordination problem across multiple teams and matches. Payments and check-in add another layer to venue booking: a request, a paid reservation and an attended session are different states. These are relevant modules in our development scope, with detailed completion still to be established." },
+      { title: "Players, profiles and discovery", body: "I want a player to move from an account and profile to nearby venues with usable availability information. The initial indoor football and cricket focus gives us a concrete set of booking needs. Profiles also connect to team participation and competitive play. Current status: part of the product under development.", image: sportLynkShot("mobile-home") },
+      { title: "The ground owner’s side", body: "An owner needs to manage availability and incoming reservations, rather than answer the same questions across separate conversations. We are working toward a clear management experience that connects the owner’s schedule to what players can request. Current status: product scope under development.", image: sportLynkShot("web-owner-slot-calendar") },
+      { title: "Teams, captains and invitations", body: "A team is a relationship between people, not just a name on a match. Captains, membership and invitations need clear responsibilities, including what happens when someone joins or leaves. These relationships are part of our intended team experience; I’m not claiming every invitation or membership flow is finished.", image: sportLynkShot("mobile-teams") },
+      { title: "Matching and competitive rankings", body: "Finding an opponent should connect to the people and teams who actually want to play. Player and team rankings are part of that direction. I’m treating skill logic as an engineering concern: the inputs, eligible results and update rules need to be explainable. No completed ranking algorithm or live matchmaking service is claimed here.", image: sportLynkShot("mobile-matchmaking") },
+      { title: "Tournaments and a booking lifecycle", body: "Tournament organization extends the coordination problem across multiple teams and matches. Payments and check-in add another layer to venue booking: a request, a paid reservation and an attended session are different states. These are relevant modules in our development scope, with detailed completion still to be established.", image: sportLynkShot("mobile-tournament-fixtures") },
     ],
     journey: { title: "One game, several connected decisions.", steps: [
       { title: "Find a ground", body: "The intended journey starts with a nearby indoor football or cricket venue and an available time. Availability needs to be useful at the moment a player decides to request it." },
@@ -44,12 +65,7 @@ export const caseStudies: CaseStudy[] = [
       { title: "Bring the players together", body: "Teams, captain invitations and an opponent search connect the reservation to an actual game. These are intended relationships, rather than a claim of a released end-to-end journey." },
       { title: "Play and continue", body: "Check-in, match results and future competitive rankings should have a clear relationship to the session. The next game should build on reliable records, rather than another scattered conversation." },
     ] },
-    screenshots: [
-      { src: "/projects/sportlynk/mobile-matchmaking.webp", width: 702, height: 1600, alt: "SportLynk mobile matchmaking screen showing player and team discovery.", caption: "Mobile app \u00b7 Matchmaking" },
-      { src: "/projects/sportlynk/mobile-tournament-overview.webp", width: 702, height: 1600, alt: "SportLynk mobile tournament overview showing competition details and participation.", caption: "Mobile app \u00b7 Tournaments" },
-      { src: "/projects/sportlynk/web-owner-tournaments.webp", width: 1600, height: 841, alt: "SportLynk web dashboard for venue-owner tournament management.", caption: "Web dashboard \u00b7 Tournaments" },
-      { src: "/projects/sportlynk/web-admin-overview.webp", width: 1600, height: 844, alt: "SportLynk admin web dashboard showing platform management overview.", caption: "Web dashboard \u00b7 Admin overview" },
-    ],
+    screenshots: sportLynkShots,
     technologies: ["Flutter", "React / Vite", "Node.js / Express", "PostgreSQL", "Socket.IO", "FastAPI"],
     architecture: { title: "A game is a connected system.", conceptual: true, description: "This is my conceptual product map: the player, venue and match meet around a booking. It describes the direction we are developing, rather than a verified backend.", nodes: [
       { title: "Player & team", technology: "Product scope · In development", body: "Accounts, profiles, captains and invitations establish who is participating. Team membership and individual player identity need separate responsibilities." },
