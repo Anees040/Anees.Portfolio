@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { journeyChapters, profileContent } from "../lib/profile-content";
-import { chooseWork, expectStackedWork, loadWork } from "./work-helpers";
-import { loadThread, seekThread, threadProgress } from "./thread-helpers";
+import { journeySteps, profileContent } from "../lib/profile-content";
+import { expectStackedWork, loadWork, workScene } from "./work-helpers";
+import { expectJourneySteps, journeyPinSpacer, journeyScene, journeySection, loadJourney } from "./journey-helpers";
 
 test("profile and journey support owner content without invented dates or assets", () => {
-  expect(new Set(journeyChapters.map(chapter => chapter.id)).size).toBe(journeyChapters.length);
-  expect(journeyChapters.every(chapter => chapter.title && chapter.body && chapter.href)).toBe(true);
+  expect(new Set(journeySteps.map(step => step.id)).size).toBe(journeySteps.length);
+  expect(journeySteps.every(step => step.number && step.title && step.body)).toBe(true);
   if (profileContent.photograph) {
     expect(profileContent.photograph.src).toMatch(/^\//);
     expect(profileContent.photograph.width).toBeGreaterThan(0);
@@ -17,36 +17,33 @@ test("profile and journey support owner content without invented dates or assets
 });
 
 for (const width of [390, 1440]) {
-  test(`work native selection keeps focus and contrast at ${width}px`, async ({ page }) => {
+  test(`work project navigation keeps focus and contrast at ${width}px`, async ({ page }) => {
     await loadWork(page, width, 1000);
-    const studio = page.locator("#work");
-    const notes = studio.getByRole("radio", { name: "Engineering Notes" }); await notes.focus(); await page.keyboard.press("Space");
-    await expect(notes).toBeChecked(); await expect(notes).toBeFocused();
+    const nav = page.locator("[data-work-project-navigation]");
+    const fitpilot = nav.getByRole("link", { name: "FitPilot", exact: true });
+    await fitpilot.focus(); await page.keyboard.press("Enter");
+    await expect(fitpilot).toHaveAttribute("aria-current", "location");
+    await expect(page.locator("#fitpilot")).toBeFocused();
+    await expect(page.locator("#work").getByRole("radio")).toHaveCount(0);
     const scan = await new AxeBuilder({ page }).include("#work").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(scan.violations.map(violation => ({ id: violation.id, targets: violation.nodes.map(node => node.target) }))).toEqual([]);
-    await chooseWork(page, "fitpilot");
-    await expect(studio.getByRole("region", { name: "FitPilot engineering notes" })).toContainText("neutral");
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await studio.getByRole("radio", { name: "Build Log" }).check();
-    await expect(studio.getByRole("region", { name: "FitPilot build log" })).toHaveCSS("animation-name", "none");
+    await expect(workScene(page)).toHaveAttribute("data-scene-mode", "static");
+    await expect(page.locator("#fitpilot [data-work-screens]")).toHaveCSS("transform", "none");
   });
 }
 
-test("trail highlights the measured chapter, reverses, and clears for reduced motion", async ({ page }) => {
-  await loadThread(page, 1440, 1000);
-  for (const index of [0, 3, 1]) {
-    const chapter = page.locator(".trail-chapters > li").nth(index);
-    await seekThread(page, threadProgress[index]);
-    await expect(chapter).toHaveAttribute("data-trail-current", "true");
-    await expect(page.locator("[data-trail-current='true']")).toHaveCount(1);
-  }
+test("journey falls back to four readable static steps under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator("[data-trail-current='true']")).toHaveCount(0);
-  await expect(page.locator(".trail-layout")).toHaveAttribute("data-trail-chapter", "static");
-  await expect(page.locator(".trail-project-artifact")).toHaveCount(3);
-  for (const link of await page.locator(".trail-project-artifact").all()) {
-    await expect(link).toHaveAttribute("href", /^\/work\/(fitpilot|sukoon|eduverse)$/);
-  }
+  await loadJourney(page, 1440, 1000);
+  await expectJourneySteps(page);
+  await expect(journeyScene(page)).toHaveAttribute("data-scene-mode", "static");
+  await expect(journeyScene(page)).toHaveAttribute("data-journey-layout", "stacked");
+  for (const step of await journeySection(page).locator("[data-journey-panel]").all()) { await expect(step).toBeVisible(); await expect(step).toHaveCSS("opacity", "1"); await expect(step).toHaveCSS("transform", "none"); }
+  await expect(journeyPinSpacer(page)).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(journeyScene(page)).toHaveAttribute("data-scene-mode", "pinned");
+  await expect(journeySection(page).locator("[data-journey-panel]")).toHaveCount(journeySteps.length);
 });
 
 test("lab identifies each acting request and the protected rejection", async ({ page }) => {
@@ -121,10 +118,10 @@ test("case-study chapter labels distinguish concept from verified implementation
   for (const slug of ["sportlynk", "fitpilot", "sukoon", "eduverse"]) {
     await page.goto(`/work/${slug}`, { waitUntil: "networkidle" });
     const conceptual = slug === "sportlynk";
-    await expect(page.locator('.case-contents a[href="#implementation"]')).toHaveText(conceptual ? "The concept" : "The build");
-    await expect(page.locator('.case-contents a[href="#architecture"]')).toHaveText(conceptual ? "The product map" : "The system");
-    await expect(page.locator("#build-heading")).toContainText(conceptual ? "to product direction." : "to implementation.");
-    await expect(page.locator("#decisions .case-section-title > p")).toContainText(conceptual ? "not observations from a verified implementation" : "What the implementation makes explicit");
+    await expect(page.locator('.case-contents a[href="#implementation"]')).toHaveText(conceptual ? "The product direction" : "The build");
+    await expect(page.locator('.case-contents a[href="#architecture"]')).toHaveText("The system");
+    await expect(page.locator("#build-heading")).toContainText(conceptual ? "to a shared direction." : "to implementation.");
+    await expect(page.locator("#decisions .case-section-title > p")).toContainText(conceptual ? "initial scope and the relationships between workflows" : "The trade-offs behind the experience");
     await expect(page.locator(".next-project .site-shell > span")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /^Next project:/ })).toHaveAttribute("href", /^\/work\//);
   }
@@ -146,7 +143,7 @@ test("narrow contact gives the headline room and keeps its final punctuation att
     })).toBe(true);
     expect(await page.locator(".contact-main").evaluate(element => {
       const heading = element.querySelector("h2")!.getBoundingClientRect();
-      const action = element.querySelector("a")!.getBoundingClientRect();
+      const action = document.querySelector(".contact-address-row")!.getBoundingClientRect();
       return action.top >= heading.bottom;
     })).toBe(true);
   }

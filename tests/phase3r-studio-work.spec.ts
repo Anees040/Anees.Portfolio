@@ -1,125 +1,109 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { caseStudies } from "../lib/case-studies";
+import { flagshipProjects } from "../lib/flagship-projects";
 import { profile } from "../lib/portfolio-content";
 import { profileContent } from "../lib/profile-content";
 import { chooseWork, expectStackedWork, loadWork, seekWork, workIds, workProgress, workScene } from "./work-helpers";
 
 test.use({ screenshot: "off", video: "off", trace: "off" });
 
-test("About follows the hero with one working scene, truthful notebook and real actions", async ({ page }) => {
+test("About follows the hero with a concise first-person introduction and verified facts", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await loadWork(page);
   const about = page.locator("#about");
-  await expect(about.getByRole("heading", { level: 2 })).toHaveText("About");
+  await expect(about.getByRole("heading", { level: 2 })).toContainText("A developer who cares");
   await expect(about).toContainText(profileContent.introduction);
   await expect(about).toContainText(profileContent.philosophy);
-  for (const content of [profileContent.education.institution, profileContent.education.description, profileContent.building, profileContent.learning, profileContent.direction, ...profileContent.interests]) await expect(about).toContainText(content);
-  await expect(about.locator("dl > div")).toHaveCount(5);
-  await expect(about.getByRole("link", { name: "Follow the work on GitHub" })).toHaveAttribute("href", profile.github);
-  await expect(about.getByRole("link", { name: "Get in touch" })).toHaveAttribute("href", `mailto:${profile.email}`);
-  if (!profileContent.resume) await expect(about.locator('a[href$=".pdf"]')).toHaveCount(0);
-  if (!profileContent.linkedin) await expect(about.locator('a[href*="linkedin.com"]')).toHaveCount(0);
-  await expect(about.locator("[data-about-image], img[src='/assets/profile/photo.png']")).toHaveCount(0);
-  const working = about.locator("[data-about-working] img");
-  await working.scrollIntoViewIfNeeded();
-  await expect(working).toHaveAttribute("src", "/assets/character/anees-working-illustration.png");
-  await expect.poll(() => working.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
-  await expect(about.locator("[data-about-working] figcaption")).toHaveCount(0);
+  await expect(about).toContainText(profileContent.practice);
+  await expect(about.locator("dl > div")).toHaveCount(4);
+  await expect(about).toContainText(profileContent.education.description);
+  await expect(about).toContainText(profileContent.education.institution);
+  await expect(about).toContainText(profileContent.education.dates!);
+  await expect(about).toContainText(profileContent.building);
+  await expect(about).toContainText("CodeAlpha Flutter App Development Internship");
+  await expect(about).toContainText("Open to Flutter, backend and QA automation opportunities.");
+  await expect(about.getByRole("radio")).toHaveCount(0);
+  await expect(about.locator("input, select, fieldset")).toHaveCount(0);
+  await expect(about.locator("img, [data-about-working], [data-about-image]")).toHaveCount(0);
+  await expect(about.locator('a[href$=".pdf"], a[href*="linkedin.com"]')).toHaveCount(0);
   expect(await about.evaluate(element => element.closest("[data-scroll-scene]") === null)).toBe(true);
-  expect(await page.locator('main [id="home"], main [id="about"], main [id="work"], main [id="engineering"], main [id="journey"], main [id="playground"], main .evidence-section').evaluateAll(elements => elements.map(element => element.id || "evidence"))).toEqual(["home", "about", "work", "engineering", "journey", "playground", "evidence"]);
-  await expect(page.locator("[data-work-inspector]")).toHaveCount(1);
+  expect(await page.locator('main [id="home"], main [id="about"], main [id="work"], main [id="engineering"], main [id="evidence"], #contact').evaluateAll(elements => elements.map(element => element.id))).toEqual(["home", "about", "work", "engineering", "evidence", "contact"]);
+  await expect(page.locator("#education")).toHaveCount(1);
+  await expect(page.locator("#evidence #education")).toContainText("COMSATS University Islamabad");
+  await expect(page.locator("[data-work-inspector], .digital-atelier, .journey-track")).toHaveCount(0);
   await expect(page.locator("[data-work-panel]")).toHaveCount(4);
-  await expect(page.locator(".digital-atelier, .journey-track")).toHaveCount(0);
 });
 
-test("About starts complete, enters once and settles immediately on a live motion preference change", async ({ page }) => {
+test("About starts complete and stays static across live motion preference changes", async ({ page }) => {
   await loadWork(page);
   const targets = page.locator("#about [data-about-copy], #about [data-about-facts]");
   await expect(targets).toHaveCount(2);
+  for (const target of await targets.all()) {
+    await expect(target).toHaveCSS("opacity", "1");
+    await expect(target).toHaveCSS("transform", "none");
+    expect(await target.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0);
+  }
+  await page.locator("#about").scrollIntoViewIfNeeded();
   for (const target of await targets.all()) await expect(target).toHaveCSS("opacity", "1");
-  await page.locator("#about").evaluate(element => scrollTo({ top: scrollY + element.getBoundingClientRect().top - document.querySelector<HTMLElement>(".site-header")!.offsetHeight, behavior: "instant" }));
-  await expect.poll(() => targets.evaluateAll(elements => elements.some(element => element.getAnimations().some(animation => animation.playState === "running")))).toBe(true);
-  expect(await targets.evaluateAll(elements => elements.flatMap(element => element.getAnimations()).every(animation => animation.effect?.getTiming().iterations === 1))).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const target of await targets.all()) { await expect(target).toHaveCSS("transform", "none"); await expect(target).toHaveCSS("opacity", "1"); }
-  await expect.poll(() => targets.evaluateAll(elements => elements.every(element => !element.getAttribute("style")))).toBe(true);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   for (const target of await targets.all()) await expect(target).toHaveCSS("transform", "none");
   expect(await page.locator("#about").evaluate(element => element.closest(".pin-spacer") === null)).toBe(true);
 });
 
-test("an unavailable Hero photograph retains About text, actions and its working scene", async ({ page }) => {
+test("an unavailable Hero photograph retains About text, facts and Contact actions", async ({ page }) => {
   await page.route("**/assets/profile/photo.png", route => route.abort());
   await loadWork(page);
   await page.locator("#about").scrollIntoViewIfNeeded();
   await expect(page.locator("#home .character-fallback")).toBeVisible();
-  await expect(page.locator("#about [data-about-image]")).toHaveCount(0);
+  await expect(page.locator("#about img")).toHaveCount(0);
   await expect(page.locator("#about [data-about-copy]")).toBeVisible();
-  await expect(page.locator("#about [data-about-working]")).toBeVisible();
-  await expect(page.locator("#about [data-about-working] figcaption")).toHaveCount(0);
-  await expect(page.locator("#about dl > div")).toHaveCount(5);
+  await expect(page.locator("#about [data-about-facts]")).toBeVisible();
+  await expect(page.locator("#about dl > div")).toHaveCount(4);
   await expect(page.locator("#about")).toContainText(profileContent.introduction);
-  await expect(page.locator("#about").getByRole("link", { name: "Get in touch" })).toHaveAttribute("href", `mailto:${profile.email}`);
+  await expect(page.locator("#contact").getByRole("link", { name: "Write to Anees" })).toHaveAttribute("href", `mailto:${profile.email}`);
 });
 
-for (const study of caseStudies) {
-  test(`${study.name} selection keeps its real status, purpose, screens and case-study destination`, async ({ page }) => {
+for (const project of flagshipProjects) {
+  test(`${project.name} scene keeps its role, status, highlights and one case-study destination`, async ({ page }) => {
     await loadWork(page);
-    await chooseWork(page, study.slug);
-    const project = page.locator(`#${study.slug}`);
-    await expect(project.getByRole("heading", { level: 3 })).toHaveText(study.name);
-    await expect(project).toContainText(study.summary);
-    await expect(project).toContainText(study.status);
-    await expect(project).toContainText(study.statusDetail);
-    await expect(project.locator("[data-work-case-link]")).toHaveAttribute("href", `/work/${study.slug}`);
-    for (const technology of study.technologies) await expect(project.locator("dl")).toContainText(technology);
-    if (study.slug === "sportlynk") {
-      await expect(project).toContainText("Conceptual product connections, not a product screen");
-      await expect(project.locator("img")).toHaveCount(0);
-      await expect(project.locator("dt").filter({ hasText: "Technologies" })).toHaveCount(0);
+    await chooseWork(page, project.slug);
+    const panel = page.locator(`#${project.slug}`);
+    await expect(panel.getByRole("heading", { level: 3 })).toHaveText(project.name);
+    await expect(panel).toContainText(project.kind);
+    await expect(panel).toContainText(project.ownership);
+    await expect(panel).toContainText(project.description);
+    await expect(panel).toContainText(project.status);
+    await expect(panel).toContainText(project.statusDetail);
+    for (const technology of project.technologies) await expect(panel.locator('[aria-label="Technologies"]')).toContainText(technology);
+    for (const highlight of project.highlights) await expect(panel.locator('[aria-label$="engineering highlights"]')).toContainText(highlight);
+    await expect(panel.locator("[data-work-case-link]")).toHaveAttribute("href", `/work/${project.slug}`);
+    await expect(panel.locator("a[href]")).toHaveCount(1);
+    if (project.slug === "sportlynk") {
+      const images = panel.locator("[data-work-screens] img");
+      await expect(images).toHaveCount(3);
+      for (const image of await images.all()) {
+        await expect.poll(() => image.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+        await expect(image).toHaveCSS("object-fit", "contain");
+      }
+      await expect(panel).toContainText("Genuine SportLynk screens");
+      await expect(panel).toContainText("Private repository");
     } else {
-      const images = project.locator("[data-work-screens] img");
+      const images = panel.locator("[data-work-screens] img");
       await expect(images).toHaveCount(3);
       for (const image of await images.all()) {
         await expect.poll(() => image.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
         await expect(image).toHaveCSS("filter", "none");
-        expect(await image.evaluate(image => {
+        expect(await image.evaluate((image: HTMLImageElement) => {
+          const natural = Number(image.getAttribute("width")) / Number(image.getAttribute("height"));
           const bounds = image.getBoundingClientRect();
-          return Math.abs(bounds.width / bounds.height - Number(image.getAttribute("width")) / Number(image.getAttribute("height")));
+          const active = image.closest("[data-screen-slot='active']") !== null;
+          return Math.abs((active ? bounds.width / bounds.height : image.offsetWidth / image.offsetHeight) - natural);
         })).toBeLessThan(0.01);
       }
-      if (study.slug === "fitpilot") await expect(project.locator("[data-work-screens]")).toContainText("SQLite records and a queue");
-      if (study.slug === "sukoon") await expect(project.locator("[data-work-screens]")).toContainText("native Android alarms");
-      if (study.slug === "eduverse") {
-        await expect(project.locator("[data-work-screens]")).toContainText("Firebase Realtime Database");
-        await expect(project.locator("[data-work-screens]")).not.toContainText("Firestore");
-      }
+      await expect(panel.locator("[data-work-screens]")).toContainText(`Genuine ${project.name} application screens.`);
     }
-  });
-
-  test(`${study.name} native perspectives expose documented decisions, constraints and build snapshot`, async ({ page }) => {
-    await loadWork(page);
-    await chooseWork(page, study.slug);
-    const project = page.locator(`#${study.slug}`);
-    await page.locator("#work").getByRole("radio", { name: "Engineering Notes" }).check();
-    const notes = project.locator('[data-work-view="notes"]');
-    await expect(notes).toBeVisible();
-    await expect(notes).toContainText(study.slug === "fitpilot" ? study.features[2].title : study.decisions[0].title);
-    await expect(notes).toContainText(study.challenges[0].body);
-    await expect(notes.getByRole("link", { name: "Open the complete study" })).toHaveAttribute("href", `/work/${study.slug}#decisions`);
-    await expect(project.locator('[data-work-view="projects"]')).toBeHidden();
-    await page.locator("#work").getByRole("radio", { name: "Build Log" }).check();
-    const log = project.locator('[data-work-view="log"]');
-    await expect(log).toBeVisible();
-    await expect(log).toContainText("not a reconstructed commit history");
-    await expect(log).toContainText(study.outcomes);
-    await expect(log.locator("li")).toHaveText(study.nextSteps);
-    await expect(log.getByRole("link", { name: "Read the project record" })).toHaveAttribute("href", `/work/${study.slug}#outcome`);
-    await page.locator("#work").getByRole("radio", { name: "Projects", exact: true }).check();
-    await expect(project.locator('[data-work-view="projects"]')).toBeVisible();
-    await expect(workScene(page)).toHaveAttribute("data-work-project", study.slug);
-    await expect(page.locator("[data-work-panel]")).toHaveCount(4);
   });
 }
 
@@ -165,7 +149,7 @@ test("one measured finite pin has four reading holds, distinct planes and determ
   expect(errors).toEqual([]);
 });
 
-test("project text and authentic screen labels keep contrast across all three chapter transitions", async ({ page }) => {
+test("project text and authentic screen labels keep contrast across all three scene transitions", async ({ page }) => {
   await loadWork(page);
   for (const progress of [0.23, 0.51, 0.79]) {
     await seekWork(page, progress);
@@ -246,9 +230,10 @@ test("touch-capable desktop never pins or hides project chapters", async ({ brow
     await expect(target).toHaveCSS("transform", "none");
     expect(await target.evaluate(element => element.getAnimations().length)).toBe(0);
   }
-  await page.locator("#work").getByRole("radio", { name: "Engineering Notes" }).check();
-  await expect(page.locator('[data-work-view="notes"]')).toHaveCount(4);
-  expect(await page.locator('[data-work-view="notes"]').evaluateAll(elements => elements.every(element => element.checkVisibility()))).toBe(true);
+  const panels = page.locator("[data-work-panel]");
+  await expect(panels).toHaveCount(4);
+  expect(await panels.evaluateAll(elements => elements.every(element => element.checkVisibility()))).toBe(true);
+  for (const project of flagshipProjects) await expect(page.locator(`#${project.slug} [data-work-case-link]`)).toBeAttached();
   await context.close();
 });
 
@@ -272,17 +257,15 @@ for (const width of [320, 1440]) {
     await loadWork(page, width, 1000);
     await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     await expectStackedWork(page);
-    await expect(page.locator("#fitpilot").locator("p").filter({ hasText: caseStudies[1].summary })).toHaveCSS("font-size", "32px");
-    for (const view of ["Projects", "Engineering Notes", "Build Log"]) {
-      await page.locator("#work").getByRole("radio", { name: view, exact: true }).check();
-      const clipped = await page.locator("#about h2, #about h3, #about p, #about dd, #work h2, #work h3, #work h4, #work p, #work label, #work a").evaluateAll(elements => elements.filter(element => element.checkVisibility() && element.scrollWidth > element.clientWidth + 1).map(element => element.textContent));
-      expect(clipped).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    }
+    const description = page.locator("#fitpilot [data-work-copy] p").filter({ hasText: flagshipProjects[1].description });
+    expect(await description.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThan(28);
+    const clipped = await page.locator("#about h2, #about p, #about dd, #work h2, #work h3, #work h4, #work p, #work li, #work a").evaluateAll(elements => elements.filter(element => element.checkVisibility() && element.scrollWidth > element.clientWidth + 1).map(element => element.textContent));
+    expect(clipped).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
 
-test("no-JS About and all project anchors, native perspectives and case links remain usable", async ({ browser }) => {
+test("no-JS About and all project anchors, scenes and case links remain usable", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:3100/");
@@ -294,29 +277,19 @@ test("no-JS About and all project anchors, native perspectives and case links re
     await expect(page.locator(`#${slug} h3`)).toBeInViewport();
     await expect(page.locator(`#${slug} [data-work-case-link]`)).toHaveAttribute("href", `/work/${slug}`);
   }
-  await page.locator("#work").getByRole("radio", { name: "Engineering Notes" }).check();
-  expect(await page.locator('[data-work-view="notes"]').evaluateAll(elements => elements.every(element => element.checkVisibility()))).toBe(true);
-  await page.locator("#work").getByRole("radio", { name: "Build Log" }).check();
-  for (const project of await page.locator("[data-work-panel]").all()) await expect(project.locator('[data-work-view="log"]')).toContainText("not a reconstructed commit history");
-  await page.locator("#work").getByRole("radio", { name: "Projects", exact: true }).check();
   await page.locator("#fitpilot [data-work-case-link]").click();
   await expect(page).toHaveURL(/\/work\/fitpilot$/);
   await context.close();
 });
 
-test("keyboard navigation, native radio arrows and tab order never focus hidden content", async ({ page }) => {
+test("keyboard navigation and tab order never focus hidden content", async ({ page }) => {
   await loadWork(page);
   const nav = page.locator("[data-work-project-navigation]");
-  await nav.locator("a").first().focus(); await page.keyboard.press("End");
+  await nav.locator("a").first().focus();
+  for (let index = 0; index < 3; index++) await page.keyboard.press("Tab");
   await expect(nav.getByRole("link", { name: "EduVerse", exact: true })).toBeFocused();
   await page.keyboard.press("Enter"); await expect(page.locator("#eduverse")).toBeFocused();
-  const projects = page.locator("#work").getByRole("radio", { name: "Projects", exact: true });
-  await projects.focus(); await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#work").getByRole("radio", { name: "Engineering Notes" })).toBeChecked();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.locator("#work").getByRole("radio", { name: "Build Log" })).toBeChecked();
-  await projects.check();
-  await page.locator("#eduverse").focus();
+  await expect(page.locator("#work").getByRole("radio")).toHaveCount(0);
   for (let index = 0; index < 6; index++) {
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => document.activeElement?.closest('[aria-hidden="true"], [inert]') === null)).toBe(true);
@@ -372,13 +345,10 @@ test("a failed project image leaves all four complete static chapters and useful
 });
 
 for (const width of [390, 1440]) {
-  test(`About and all native work perspectives retain accessible names, focus and contrast at ${width}px`, async ({ page }) => {
+  test(`About and the flagship scenes retain accessible names, focus and contrast at ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await loadWork(page, width, 1000);
-    for (const view of ["Projects", "Engineering Notes", "Build Log"]) {
-      await page.locator("#work").getByRole("radio", { name: view, exact: true }).check();
-      const scan = await new AxeBuilder({ page }).include("#about").include("#work").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
-      expect(scan.violations.map(violation => ({ id: violation.id, targets: violation.nodes.map(node => node.target) }))).toEqual([]);
-    }
+    const scan = await new AxeBuilder({ page }).include("#about").include("#work").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(scan.violations.map(violation => ({ id: violation.id, targets: violation.nodes.map(node => node.target) }))).toEqual([]);
   });
 }

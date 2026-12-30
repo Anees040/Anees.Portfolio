@@ -190,9 +190,9 @@ function startScrollSceneRuntime(root: HTMLElement, gsap: typeof Gsap, ScrollTri
     };
   };
 
-  const update = (record: SceneRecord, progress: number) => {
+  const update = (record: SceneRecord, progress: number, force = false) => {
     record.snapshot.progress = normalizeProgress(progress);
-    if (!record.snapshot.visible || document.hidden) return;
+    if ((!record.snapshot.visible && !force) || document.hidden) return;
     try {
       record.timeline?.progress(record.snapshot.progress, true);
       record.playback?.progress?.(record.snapshot.progress);
@@ -220,9 +220,9 @@ function startScrollSceneRuntime(root: HTMLElement, gsap: typeof Gsap, ScrollTri
       const pinned = record.snapshot.mode === "pinned";
       const top = record.trigger && pinned ? progressToScroll(anchor.progress, record.trigger.start, record.trigger.end) : scrollY + target.getBoundingClientRect().top - measure(record.scene).clearance;
       if (!target.hasAttribute("tabindex") && !target.matches("a,button,input,select,textarea,summary")) target.setAttribute("tabindex", "-1");
-      target.focus({ preventScroll: true });
       window.scrollTo({ top, behavior: "instant" });
-      if (record.trigger && pinned) update(record, anchor.progress);
+      if (record.trigger && pinned) update(record, anchor.progress, true);
+      target.focus({ preventScroll: true });
       pendingHash = "";
       return;
     }
@@ -235,6 +235,11 @@ function startScrollSceneRuntime(root: HTMLElement, gsap: typeof Gsap, ScrollTri
     lastReasons = reasons;
     const ordered = Array.from(records.values()).sort((first, second) => first.scene.root.compareDocumentPosition(second.scene.root) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
     const measurements = ordered.map(record => measure(record.scene));
+    const pinnedBefore = ordered.flatMap(record => {
+      if (record.snapshot.mode !== "pinned" || !record.trigger) return [];
+      const progress = record.trigger.progress;
+      return scrollY >= record.trigger.start - 1 && scrollY <= record.trigger.end + 1 ? [{ record, progress }] : [];
+    });
     const active = document.activeElement;
     const focused = active instanceof HTMLElement && active !== document.body ? active : sceneFocus;
     const interruption = interruptedReading;
@@ -322,7 +327,15 @@ function startScrollSceneRuntime(root: HTMLElement, gsap: typeof Gsap, ScrollTri
         delete record.scene.root.dataset.sceneEnd;
       }
     }
-    if (readingTarget?.isConnected && !pendingHash) window.scrollTo({ top: scrollY + readingTarget.getBoundingClientRect().top - readingTop, behavior: "instant" });
+    let restoredPinned = false;
+    if (!pendingHash) for (const { record, progress } of pinnedBefore) {
+      if (record.snapshot.mode !== "pinned" || !record.trigger) continue;
+      window.scrollTo({ top: progressToScroll(progress, record.trigger.start, record.trigger.end), behavior: "instant" });
+      update(record, progress, true);
+      restoredPinned = true;
+      break;
+    }
+    if (!restoredPinned && readingTarget?.isConnected && !pendingHash) window.scrollTo({ top: scrollY + readingTarget.getBoundingClientRect().top - readingTop, behavior: "instant" });
     if (focused?.isConnected && root.contains(focused)) focused.focus({ preventScroll: true });
     resolveHash();
     refreshing = false;

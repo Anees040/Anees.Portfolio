@@ -17,13 +17,13 @@ export const profile = {
   name: "Muhammad Anees",
   email: "muhammadanees0511@gmail.com",
   github: "https://github.com/Anees040",
-  introduction: "I’m a Software Engineering student and software developer interested in building practical digital products through mobile development, backend engineering and thoughtful product design.",
+  introduction: "I build mobile applications and the backend systems behind them, with a strong focus on reliability, offline-first architecture and software quality.",
 } as const;
 
 export const navigation = [
   { label: "Work", href: "#work" },
   { label: "Engineering", href: "#engineering" },
-  { label: "Journey", href: "#journey" },
+  { label: "Evidence", href: "#evidence" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ] as const;

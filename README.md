@@ -11,6 +11,8 @@ npm run dev
 
 Development runs at `http://localhost:3200`, leaving port 3000 available for SportLynk's backend. Production preview and browser tests use port 3100.
 
+The root homepage `/` is the cinematic Concept Story. The previous `/concept` URL is a 307 redirect to `/` (hash fragments such as `/concept#work` carry over to `/#work`). Both `http://localhost:3200/` (recommended) and `http://127.0.0.1:3200/` are supported development origins, along with IPv6 loopback. `npm run dev` runs `scripts/dev.mjs`: it pins port 3200, prints the canonical URL, and if port 3200 is occupied it reports the listening process instead of silently starting on another port.
+
 For a production preview:
 
 ```sh
@@ -43,6 +45,8 @@ $env:CAPTURE_VISUALS = "0"
 npm run test:e2e -- --reporter=list --trace=off --output=.phase3r-assertion-results
 ```
 
+The historical Phase 1-5 browser suites target the retired Copper Atelier homepage. They were not migrated or run for the homepage promotion; focused verification is recorded in `docs/BUILD_LOG.md`.
+
 Browser checks use installed Google Chrome and the production build on port 3100. The fixture flag must match at build, server startup and test invocation; otherwise the reference cases are absent or hydration can mismatch. The separately started server avoids an observed Windows owned-server teardown stall. Screenshots, video and traces stay disabled. Assertion output is disposable; preserve existing historical QA evidence. Rebuild without the fixture for the ordinary portfolio preview.
 
 ## Project map
@@ -52,11 +56,11 @@ Browser checks use installed Google Chrome and the production build on port 3100
 - `lib/portfolio-content.ts`: typed personal and project content.
 - `lib/case-studies.ts`: source-reviewed stories; `app/work/[slug]/page.tsx` generates four routes.
 - `lib/profile-content.ts`: profile, engineering evidence and date-optional chapters.
-- `lib/particle-engine.ts`, `lib/particle-worker.ts`: original bounded renderer, conditional on eligible scenes.
-- `lib/concurrency-lab.ts`: simplified deterministic teaching model, not a project backend.
+- `components/portfolio/concept-story.tsx`, `concept-story.module.css`: the cinematic homepage rendered at `/`, with automated hero particles, scene choreography and legacy `/#...` anchor aliases.
+- `lib/particle-engine.ts`, `lib/particle-worker.ts`, `lib/hero-ambient.ts`: retained legacy renderer utilities imported by existing regression tests; no longer mounted on the homepage.
 - `lib/scroll-scene-contract.ts`, `lib/scroll-scene-runtime.ts`: shared fit, readiness, refresh, progress and native hash coordination.
-- `components/portfolio/project-journey.tsx`: the finite Work scene registered through SceneBoundary; no independent Motion scroll subscription.
 - `components/portfolio/about-work.module.css`: scoped About/Work styling, including text-relative stacked layouts.
+- `scripts/dev.mjs`: development launcher that enforces port 3200 and reports conflicts.
 - `public/projects/`: authentic screenshots from Anees's software repositories.
 - `docs/DESIGN_SYSTEM.md`: approved design and measured contrast.
 - `DESIGN.md` and `.impeccable/design.json`: extracted visual system and machine-readable design documentation.

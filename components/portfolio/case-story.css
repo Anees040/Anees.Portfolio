@@ -1,7 +1,7 @@
 .case-study .case-title-row h1 { font-size: clamp(4.4rem, 14vw, 13rem); }
 .case-study .case-hero-visual { padding: 0; block-size: auto; overflow: clip; min-inline-size: 0; }
 .case-opening-art { position: relative; block-size: clamp(34rem, 53vw, 48rem); }
-.case-study .case-visual-type { position: absolute; inset: 5% auto auto 5%; font-size: clamp(3rem, 6vw, 6rem); z-index: 0; inline-size: 5ch; opacity: .55; }
+.case-study .case-visual-type { position: absolute; inset: 5% auto auto 5%; font-size: clamp(3rem, 6vw, 6rem); z-index: 0; inline-size: 5ch; opacity: .6; }
 .case-hero-screen { position: absolute; }
 .case-hero-screen img { display: block; inline-size: 100%; block-size: auto; border-radius: .75rem; }
 .case-screen-primary { inline-size: 52%; inset: 18% 7% auto auto; z-index: 2; }
@@ -17,7 +17,11 @@
 .case-sportlynk .case-hero-composition { display: block; }
 .case-sportlynk .case-opening-copy { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; align-items: start; margin-block-end: 2rem; }
 .case-sportlynk .case-opening-copy .case-statement { grid-row: 1 / 4; font-size: clamp(3rem, 7vw, 7rem); max-inline-size: 10ch; }
-.case-sportlynk .case-opening-art { block-size: auto; }
+.case-sportlynk .case-opening-art { block-size: clamp(24rem, 46vw, 43rem); }
+.case-sportlynk .case-visual-type { inset: 4% auto auto 4%; font-size: clamp(2.8rem, 5vw, 5rem); }
+.case-sportlynk .case-screen-primary { inset: 6% 4% auto auto; inline-size: 58%; }
+.case-sportlynk .case-screen-primary img { border: 1px solid var(--color-border-strong); border-radius: 1rem; }
+.case-sportlynk .case-screen-secondary { inset: 28% auto auto 4%; inline-size: 15.5%; }
 .case-sportlynk .sportlynk-preview { min-block-size: 34rem; }
 .case-sportlynk .court-drawing { max-inline-size: 62rem; inline-size: 100%; align-self: center; }
 .case-prose > p + p { margin-block-start: 1.75rem; max-inline-size: 65ch; line-height: 1.8; }
@@ -61,7 +65,7 @@
 .case-challenges .story-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem; }
 .case-challenges .story-points article { border-block-start: 1px solid var(--color-border-strong); padding-block-start: 1.5rem; }
 .case-challenges h3 { font: 400 clamp(1.8rem, 2.8vw, 2.8rem)/1.15 var(--font-instrument-serif), serif; }
-.case-challenges p { line-height: 1.8; }
+.case-challenges p { line-height: 1.8; color: var(--color-text-on-surface); }
 .case-study .case-outcome { padding-block-start: var(--section-space); }
 .case-study .case-outcome .story-points article { padding-block-start: 1.25rem; border-block-start: 1px solid var(--color-border-strong); }
 .case-study .case-outcome .next-steps { margin-block-start: 3rem; }
@@ -70,7 +74,10 @@
   .case-study .case-hero-composition, .case-sportlynk .case-opening-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .case-sportlynk .case-opening-copy .case-statement { grid-row: auto; max-inline-size: 14ch; }
   .case-study .case-opening-art { block-size: clamp(31rem, 130vw, 42rem); }
-  .case-sportlynk .case-opening-art { block-size: auto; }
+  .case-sportlynk .case-opening-art { block-size: clamp(26rem, 132vw, 56rem); }
+  .case-sportlynk .case-visual-type { display: none; }
+  .case-sportlynk .case-screen-primary { inset: 3% 5% auto auto; inline-size: 86%; }
+  .case-sportlynk .case-screen-secondary { inset: 42% 0 auto 0; margin-inline: auto; inline-size: 34%; }
   .case-sportlynk .sportlynk-preview { min-block-size: 24rem; }
   .case-study .feature-stories article { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .case-study .feature-stories .text-link { grid-column: 1; }

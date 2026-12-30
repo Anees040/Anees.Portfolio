@@ -87,7 +87,7 @@ test("skip link, real destinations, and no inactive assistant or fake form", asy
   await expect(page.locator("#ask-anees")).toBeHidden();
   await expect(page.getByRole("link", { name: "Write to Anees" })).toHaveAttribute("href", "mailto:muhammadanees0511@gmail.com");
   await expect(page.locator("#sportlynk")).toContainText("Private repository");
-  await expect(page.locator('input:not([type="checkbox"]):not([type="radio"]), textarea')).toHaveCount(0);
+  await expect(page.locator('main input:not([type="checkbox"]):not([type="radio"]), main textarea')).toHaveCount(0);
 });
 
 for (const width of [390, 1440]) {

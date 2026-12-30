@@ -84,10 +84,10 @@ for (const width of [768, 1024, 1280, 1440]) {
       const choice = studio.getByRole("navigation", { name: "Selected projects" }).getByRole("link", { name, exact: true });
       await choice.click(); await expect(page.locator(`#${name.toLowerCase()}`)).toBeFocused();
       await expect(studio.getByRole("heading", { name, exact: true })).toBeVisible();
+      await expect(page.locator(`#${name.toLowerCase()} [data-work-case-link]`)).toBeVisible();
     }
-    const note = studio.getByRole("radio", { name: "Engineering Notes" }); await note.focus(); await page.keyboard.press("Space");
-    await expect(note).toBeFocused(); await expect(studio.getByRole("region", { name: "SportLynk engineering notes" })).toBeVisible();
-    const clipped = await studio.locator("label, h3, h4, p").evaluateAll(elements => elements.filter(element => element.checkVisibility()).filter(element => element.scrollWidth > element.clientWidth + 1).map(element => element.className));
+    await expect(studio.getByRole("radio")).toHaveCount(0);
+    const clipped = await studio.locator("h3, h4, p, li").evaluateAll(elements => elements.filter(element => element.checkVisibility()).filter(element => element.scrollWidth > element.clientWidth + 1).map(element => element.className));
     expect(clipped).toEqual([]);
     const collisions = await studio.locator("[data-work-project-navigation] a").evaluateAll(elements => elements.flatMap((element, index) => elements.slice(index + 1).filter(other => { const first = element.getBoundingClientRect(), second = other.getBoundingClientRect(); return Math.min(first.right, second.right) - Math.max(first.left, second.left) > 1 && Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top) > 1; }).map(other => `${element.textContent} / ${other.textContent}`)));
     expect(collisions).toEqual([]); if (process.env.CAPTURE_VISUALS === "1") await studio.screenshot({ path: `${output}/text-200-${width}-atelier.png` });
@@ -142,12 +142,10 @@ test("project keyboard links, small wheel deltas, deep links and live stacked fa
   await ready(page);
   const nav = page.locator("[data-work-project-navigation]");
   await nav.locator("a").first().focus();
-  await page.keyboard.press("End");
-  await expect(nav.locator("a").last()).toBeFocused();
+  for (const index of [1, 2, 3]) { await page.keyboard.press("Tab"); await expect(nav.locator("a").nth(index)).toBeFocused(); }
   await page.keyboard.press("Enter");
   await expect(workScene(page)).toHaveAttribute("data-work-project", "eduverse");
-  await nav.locator("a").last().focus(); await page.keyboard.press("Home");
-  await expect(nav.locator("a").first()).toBeFocused(); await page.keyboard.press("Enter");
+  await nav.locator("a").first().focus(); await page.keyboard.press("Enter");
   await expect(page.locator("#sportlynk")).toBeFocused();
   await expect.poll(async () => Number(await workScene(page).getAttribute("data-work-progress"))).toBeCloseTo(0.08, 2);
   const start = await page.evaluate(() => scrollY);
@@ -199,10 +197,9 @@ test("approved portrait loads and Work uses authentic screens, not a character s
   const images = studio.locator('#sukoon [data-work-screens] img');
   await expect(images).toHaveCount(3);
   for (const image of await images.all()) await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
-  await studio.getByRole("radio", { name: "Engineering Notes" }).check();
-  await expect(studio.getByRole("region", { name: "Sukoon engineering notes" })).toBeVisible();
+  await expect(studio.locator("#sukoon [data-work-case-link]")).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await studio.getByRole("radio", { name: "Projects", exact: true }).check();
+  await expectStackedWork(page);
   await expect(studio.locator("#sukoon [data-work-screens]")).toHaveCSS("transform", "none");
 });
 

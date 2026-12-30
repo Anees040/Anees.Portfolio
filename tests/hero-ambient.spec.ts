@@ -42,7 +42,7 @@ test("ambient pauses offscreen and hidden, resumes without a time jump, and disp
   await page.waitForTimeout(200); expect(JSON.parse((await field.getAttribute("data-ambient-metrics"))!).frames).toBe(hidden.frames);
   await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: false, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
   await expect(field).toHaveAttribute("data-ambient-state", "running");
-  await page.getByRole("link", { name: /Inside SportLynk/ }).first().evaluate((link: HTMLAnchorElement) => link.click());
+  await page.getByRole("link", { name: /Read the SportLynk study/ }).first().evaluate((link: HTMLAnchorElement) => link.click());
   await expect(page).toHaveURL(/\/work\/sportlynk/);
   for (const old of await field.all()) { await expect(old).toHaveAttribute("data-ambient-state", "paused"); await expect(old.locator("canvas")).toHaveCount(0); }
   await page.goBack(); await expect(page.locator(".cosmos-field[data-ambient-state='running']")).toHaveCount(1); await expect(page.locator(".cosmos-ambient-canvas:visible")).toHaveCount(1);

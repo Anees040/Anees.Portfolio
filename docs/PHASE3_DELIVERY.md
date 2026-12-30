@@ -1,5 +1,63 @@
 # Muhammad Anees — Phase 3 / 3R delivery
 
+## Visual upgrade delivery — 27 December 2026
+
+**Implemented and verified; owner review pending.** Later same-day work supersedes the static path strip and flat work previews described in the redesign section below. Nothing was committed, pushed, deployed or published; Ask Anees internals, the Hero, case studies, project content and Concurrency Lab are untouched.
+
+### What changed
+
+- **3D project showcase:** new `components/portfolio/project-showcase-visual.tsx` (`ProjectVisual`, `SportLynkPreview`) wired into `selected-work.tsx` and `case-study.tsx`; layered CSS-3D stage, phone frames, screen tabs, technical rails and interactive SportLynk concept layers in `about-work.module.css`; scroll-driven `--work-turn` / `--work-depth` / `--work-lift` and fine-pointer tilt in `project-journey.tsx`.
+- **Animated Follow the Thread:** new `components/portfolio/journey-thread.tsx` + `journey-thread.module.css` (second `SceneBoundary`, pinned desktop SVG route, mobile vertical route, static fallbacks), mounted in `engineering.tsx`; `scene-boundary.tsx` accepts optional `rootId` and `tabIndex`.
+- **Shared runtime:** `lib/scroll-scene-runtime.ts` forces pinned progress for direct anchor hashes and restores active pinned progress or reading position after refresh; `[data-scroll-scene] { overflow-anchor: none; }` in `app/portfolio.css`.
+- **Tests:** new `tests/journey.spec.ts` + `tests/journey-helpers.ts`; updated `phase3.spec.ts`, `phase3-finalization.spec.ts`, `phase3-hardening.spec.ts`, `phase3r-studio-work.spec.ts`, `phase5.spec.ts`, `scroll-scenes.spec.ts` for the animated journey scene, 3D-transformed screen aspect checks (layout box for rotated side screens, projected box for the active screen) and three registered scenes. No assertion was removed to obtain a pass.
+
+### Verification (final code)
+
+- `npm run lint`, `npm run typecheck`, `npm run build` pass (Next 16.4.6, Cache Components, no fixture).
+- Focused Playwright runs on the production server (`127.0.0.1:3100`, local Chrome): `journey.spec.ts` 23/23; `phase3r-studio-work.spec.ts` 32/32; `scroll-scenes.spec.ts` 12 passed / 21 build-gated fixture skips; `phase3.spec.ts` + `phase3-finalization.spec.ts` + `phase3-hardening.spec.ts` + `phase5.spec.ts` 81/81. The full 320-case suite was not rerun after this visual upgrade; the focused runs cover the changed scenes, shared runtime and affected regression specs.
+- Browser probe on the final build: 2 scenes / 2 triggers; Selected Work and Follow the Thread pinned at 1440x900; 0 console/page errors; 0 horizontal overflow at 390x844; pointer tilt measured (x 2.25deg, y 3.84deg); FitPilot screen switch and SportLynk concept-layer switch verified; journey route `stroke-dashoffset` 0.98 -> 0.02 across progress 0.02 -> 0.98 with correct steps and reverse; mobile work static, journey scrolling; reduced motion static with all transforms `none`.
+- Visual inspection of fresh desktop (four scenes, transition frames, journey start/middle/end), mobile (FitPilot, journey top/end) and reduced-motion captures; desktop recording (33 s) checked frame by frame.
+
+### Review artefacts (outside the repository)
+
+`C:\Users\Anees\AppData\Local\Temp\anees-3d-thread-review-2026-12-27\` — `desktop-showcase-and-thread.webm` (1440x900 screen recording of scrolling through all four 3D project scenes and Follow the Thread) plus desktop, mobile, transition, reduced-motion screenshots and `metrics.json`.
+
+### Limits
+
+Local headless Chrome only; no physical phone/tablet, Safari/WebKit, Firefox or screen-reader session. CSS 3D only (no WebGL); no new dependency. The 21 build-gated fixture skips require `PORTFOLIO_SCENE_FIXTURE=1`.
+
+## Redesign delivery — 27 December 2026
+
+**Implemented and verified; owner review pending.** The 27 December redesign supersedes the 26 December homepage structure (career-focus selector, secondary card grid, SectionTravel watermarks, separate Always Building/Playground and Build Trail/Thread). Earlier sections below remain historical.
+
+### What changed
+
+- **Homepage:** Hero → About → Selected Work (pinned four-scene stage on desktop, stacked chapters otherwise, then More Projects) → Engineering (five themes, static four-step path strip, booking-race demo, Quality Engineering) → Evidence → Contact.
+- **Selected Work:** `lib/flagship-projects.ts` (new) drives four scenes — SportLynk, FitPilot, Sukoon, EduVerse. `selected-work.tsx`, `project-journey.tsx` and `about-work.module.css` implement the stage, the "01 / 04" step indicator, scene switching with `inert`/`aria-hidden`, and the stacked fallback. FitPilot's dark backdrop is visibility-gated in stage mode so it cannot cover the preceding scene.
+- **More Projects:** `lib/additional-projects.ts` + `additional-projects.tsx` + `.module.css` — 11 entries in three groups, one repository link each.
+- **Engineering / quality / path / demo:** `engineering.tsx` + `engineering.module.css` (new), `quality-engineering.tsx` + `.module.css`, `lib/profile-content.ts` (experience, journey, engineering themes, quality capabilities). `ConcurrencyLab` is reused unchanged inside Engineering.
+- **Evidence / contact:** `evidence.tsx` + `evidence.module.css` (new), `certificates.tsx` (stylesheet import), `contact.tsx`, `ask-anees-link.tsx` (new, dispatches the existing `ask-anees:open` event). Duplicate GitHub link removed.
+- **Hero / shell:** `hero.tsx`, `character-scene.tsx`, `site-header.tsx`, `lib/portfolio-content.ts` — positioning sentence, `#work` anchors, "Booking race demo" mobile link, Evidence nav item, mobile menu closed state before hydration.
+- **Case studies:** `app/work/[slug]/loading.tsx` (non-heading status fallback + noscript reveal), `case-story.css` (two contrast fixes).
+- **Portrait reliability:** `image-atomizer.tsx` — performance gate now uses a 30-frame window, trimmed worst frame and the 16ms 60 Hz frame budget, and settles finished interactions before judging.
+- **Tests:** updated stale expectations in `phase2*.spec.ts`, `phase3*.spec.ts`, `phase3r-*.spec.ts`, `phase5.spec.ts`, `portfolio.spec.ts`, `portrait-refinement.spec.ts`, `scroll-scenes.spec.ts`, `hero-ambient.spec.ts`; added `journey.spec.ts` + `journey-helpers.ts`; removed `phase3r-thread.spec.ts` + `thread-helpers.ts` (Thread scene removed).
+- **Privacy / docs:** `.gitignore` adds `/reference/cv-source/`; `DESIGN_SYSTEM.md`, `CONTENT_SOURCES.md`, `PERSONAL_CONTENT_NEEDED.md`, `BUILD_LOG.md`, `PROJECT_STATUS.md` and this file record the current state.
+
+### Verification
+
+- `npm run lint` pass; `npm run typecheck` pass; `npm run build` pass (Next 16.4.6, Cache Components, no fixture).
+- `npm run test:e2e` (production build on `127.0.0.1:3100`, local Chrome): **299 passed / 0 failed / 21 skipped** (320 cases, 12.5 minutes; the 21 skips are the existing build-gated fixture cases).
+- Targeted reruns on the final code: `phase3-finalization.spec.ts` + `phase3r-hero.spec.ts` + `portrait-refinement.spec.ts` **69/69**; worker-error recovery test **5/5**; case-gallery test **2/2**.
+- Fresh browser probe (`%TEMP%\anees-final-probe.cjs`): axe **0 violations** at 1440×1000 and 390×844 and at seven work-stage progress points (0.08, 0.22, 0.36, 0.50, 0.64, 0.78, 0.92); **0 horizontal document overflow** at 320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440 and 1920; 0 console/page errors; reduced motion → static/stacked, 0 pins, 4 visible panels, 0 canvas; no-JS → one `h1`, 4 visible chapters; keyboard focus → 2px copper outline on skip link and nav links; 200% root text at 320 and 1440 has no document overflow (only the intentional horizontal scrollers — the mobile screen strip and the focusable code excerpt — exceed their own boxes).
+
+### Review artefacts (outside the repository)
+
+`C:\Users\Anees\AppData\Local\Temp\anees-redesign-final-2026-12-27\` — desktop 1440×1000 (hero, about, four work holds, three mid-transitions, more projects, engineering, journey, playground, quality, evidence, contact, full page), mobile 390×844 (hero, about, four stacked chapters, sections, full page), width 320 and 1920 (hero, full page), 200% text at 320, reduced motion, no-JS, keyboard focus. No screenshot or test artefact was added to the repository.
+
+### Limits
+
+Local Chrome (Chromium) only; no physical phone/tablet, Safari/WebKit, Firefox or real screen-reader session. The four role-specific CV PDFs (`reference/cv-source/*.pdf`) were not present in this checkout; CV-derived figures rest on the owner brief and the earlier single-CV review. `public/files/Muhammad-Anees-CV.pdf` (tracked in baseline `347ad4a`) stays unlinked; `profileContent.resume` and `profileContent.linkedin` stay unset. No commit, push, deployment or publication was performed.
+
 ## Final corrections / Phase 5 verification — 22 November 2026
 
 The owner's latest request supersedes historical phase gates below. Phase 5 is implemented and stops for owner review. The focused production run verified 37/38 cases; after correcting repository accessible labels to include the visible action, the final profile/accessibility/keyboard rerun passed 3/3. Lint, strict typecheck, production build and whitespace checks pass. This is targeted preservation coverage, not a new full-suite certification.

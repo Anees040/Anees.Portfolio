@@ -5,12 +5,14 @@ import { useRef, useState, type ReactNode } from "react";
 import type { ScrollScene } from "@/lib/scroll-scene-contract";
 import { useScrollSceneCoordinator } from "./scroll-scene-provider";
 
-export function SceneBoundary({ id, createScene, children, className = "", enabled = true }: {
+export function SceneBoundary({ id, createScene, children, className = "", enabled = true, rootId, tabIndex }: {
   id: string;
   createScene(root: HTMLElement): Omit<ScrollScene, "id" | "root">;
   children: ReactNode;
   className?: string;
   enabled?: boolean;
+  rootId?: string;
+  tabIndex?: number;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const coordinator = useScrollSceneCoordinator();
@@ -20,7 +22,7 @@ export function SceneBoundary({ id, createScene, children, className = "", enabl
     try { return coordinator.register({ ...createScene(element), id, root: element }); }
     catch { element.dataset.sceneMode = "failed"; }
   }, { scope: root, dependencies: [coordinator, createScene, enabled, id], revertOnUpdate: true });
-  return <div ref={root} className={className} data-scroll-scene={id} data-scene-mode="static">{children}</div>;
+  return <div ref={root} id={rootId} tabIndex={tabIndex} className={className} data-scroll-scene={id} data-scene-mode="static">{children}</div>;
 }
 
 const referenceAnchors = [

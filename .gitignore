@@ -52,6 +52,14 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 
+# Private CV source files (owner-approved public copies are published separately)
+/reference/cv-source/
+
+# Private concept references (never served from public assets or deployed)
+/concept-a-story.html
+/codex-prompt-final.md
+/concept-a-story-desktop.mp4
+
 # Local agent and design tooling
 /.agent/
 /.agents/

@@ -16,6 +16,16 @@ function configuration() {
     return { url: parsed.origin, secret };
   } catch { return undefined; }
 }
+
+function sameOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin || origin === "null" || request.headers.get("sec-fetch-site") === "cross-site") return false;
+  const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host");
+  const url = new URL(request.url);
+  const protocol = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || url.protocol.slice(0, -1);
+  const expected = host ? `${protocol}://${host}` : url.origin;
+  return origin.toLowerCase() === expected.toLowerCase();
+}
 function signature(id: string, secret: string) { return createHmac("sha256", secret).update(`ask-anees-visitor-v1:${id}`).digest("hex"); }
 function visitor(request: Request, secret: string): string | undefined {
   const cookie = request.headers.get("cookie")?.split(";").map(part => part.trim()).find(part => part.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
@@ -51,7 +61,7 @@ export function chatStatus(request: Request) {
 export async function chatProxy(request: Request): Promise<Response> {
   const headers = { "Cache-Control": "no-store" };
   // Identity comes from our signed HttpOnly cookie, never browser IP headers.
-  if (request.headers.get("origin") !== new URL(request.url).origin || request.headers.get("sec-fetch-site") === "cross-site") return Response.json({ message: "Please ask from Anees’s portfolio.", code: "origin" }, { status: 403, headers });
+  if (!sameOrigin(request)) return Response.json({ message: "Please ask from Anees’s portfolio.", code: "origin" }, { status: 403, headers });
   const config = configuration();
   if (!config) return Response.json({ message: unavailable, code: "setup" }, { status: 503, headers });
   const id = visitor(request, config.secret);

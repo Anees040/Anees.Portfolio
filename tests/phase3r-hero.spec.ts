@@ -51,7 +51,7 @@ test("initial cloud is seeded, bounded and converges to the exact portrait witho
   expect(first.engine.metrics.formationMs).toBeLessThan(1000);
 });
 
-test("pointer force is local and a stationary pointer returns to the exact photograph", () => {
+test("pointer force is local, a stationary pointer holds displacement and release returns exactly", () => {
   const { engine, arrays } = fixture({ radiusRatio: .1, portraitWidth: 160 });
   engine.pointer(60, 54);
   for (let frame = 0; frame < 5; frame++) engine.step(16.667);
@@ -67,6 +67,10 @@ test("pointer force is local and a stationary pointer returns to the exact photo
   }
   expect(changed).toBeGreaterThan(5);
   expect(changed).toBeLessThan(arrays.count * 0.2);
+  finish(engine);
+  expect(engine.metrics.settled).toBe(true);
+  expect(engine.metrics.reassembled).toBe(false);
+  engine.pointer(-1000, -1000);
   finish(engine);
   expect(engine.metrics.reassembled).toBe(true);
   expect(arrays.x).toEqual(arrays.tx);
@@ -88,6 +92,8 @@ test("fine particle displacement keeps the surrounding image unchanged", () => {
   for (let index = 0; index < packed.length; index++) if (packed[index] === original[index]) unchanged++;
   expect(unchanged).toBeGreaterThan(packed.length * .97);
   finish(engine);
+  engine.pointer(-1000, -1000);
+  finish(engine);
   expect(arrays.buffer.data).toEqual(source.pixels);
 });
 
@@ -96,7 +102,7 @@ for (const gap of [2, 3, 4]) {
     const { engine, arrays, source } = fixture({ gap });
     const buffer = arrays.buffer;
     engine.pointer(60, 54); finish(engine);
-    expect(engine.metrics.interactionRadius).toBeCloseTo(8);
+    expect(engine.metrics.interactionRadius).toBeCloseTo(35.2);
     expect(engine.metrics.particles).toBeLessThanOrEqual(32000); expect(engine.metrics.bufferBytes).toBeLessThanOrEqual(8 * 1024 * 1024);
     engine.pointer(-1000, -1000); finish(engine);
     expect(arrays.x).toEqual(arrays.tx); expect(arrays.y).toEqual(arrays.ty); expect(arrays.buffer).toBe(buffer);
@@ -191,13 +197,13 @@ for (const mode of ["worker", "main", "constructor-failure", "watchdog", "crash"
     await expect(portrait).toHaveAttribute("data-particle-state", "active");
     await expect(canvas).toHaveCSS("opacity", "1");
     await expect.poll(async () => (await values(page)).maxDisplacement).toBeGreaterThan(1);
-    await stable(page);
-    expect((await values(page)).maxDisplacement).toBe(0);
-    await expect(canvas).toHaveCSS("opacity", "0");
-    await expect(page.locator(".hero-artwork img")).toHaveCSS("opacity", "1");
+    await expect(portrait).toHaveAttribute("data-particle-phase", "holding");
     const sleeping = await portrait.getAttribute("data-particle-metrics");
     await page.waitForTimeout(300); expect(await portrait.getAttribute("data-particle-metrics")).toBe(sleeping);
     await page.mouse.move(10, 10); await stable(page);
+    expect((await values(page)).maxDisplacement).toBe(0);
+    await expect(canvas).toHaveCSS("opacity", "0");
+    await expect(page.locator(".hero-artwork img")).toHaveCSS("opacity", "1");
     const replay = page.getByRole("button", { name: "Reassemble portrait" });
     await replay.focus(); await page.keyboard.press("Enter");
     await expect(portrait).toHaveAttribute("data-particle-phase", "forming");

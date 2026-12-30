@@ -201,3 +201,121 @@ export const supportingProjects: readonly SupportingProject[] = [
 ];
 
 export const additionalProjectOrder = additionalProjects.map(project => project.id);
+
+export type MoreProjectEntry = {
+  id: string;
+  name: string;
+  summary: string;
+  category: string;
+  repository: string;
+};
+
+export type MoreProjectGroup = {
+  id: "backend" | "flutter" | "automation";
+  label: string;
+  note: string;
+  projects: readonly MoreProjectEntry[];
+};
+
+// A compact index for secondary work. Each entry keeps one repository link and
+// one line of explanation; the flagship scenes above carry the deeper story.
+export const moreProjectGroups: readonly MoreProjectGroup[] = [
+  {
+    id: "backend",
+    label: "Backend & APIs",
+    note: "Services, data and API boundaries.",
+    projects: [
+      {
+        id: "smart-campus",
+        name: "Smart Campus Service Request API",
+        category: "Express REST API",
+        summary: "Role-based campus request API with a one-step lifecycle and Jest/Supertest checks.",
+        repository: "https://github.com/Anees040/smart-campus-api-SP23-BSE-030",
+      },
+      {
+        id: "careschedule",
+        name: "CareSchedule",
+        category: "Full-stack prototype",
+        summary: "Hospital appointment workflow with JWT auth and a React admin client.",
+        repository: "https://github.com/Anees040/CareSchedule",
+      },
+      {
+        id: "devinterview",
+        name: "DevInterview",
+        category: "Flutter + backend",
+        summary: "Voice-first interview preparation prototype with a Flutter client and Node/PostgreSQL service.",
+        repository: "https://github.com/Anees040/DevInterview",
+      },
+    ],
+  },
+  {
+    id: "flutter",
+    label: "Additional Flutter apps",
+    note: "Smaller apps and internship work.",
+    projects: [
+      {
+        id: "weather-forecast-pk",
+        name: "Weather Forecast PK",
+        category: "Flutter app",
+        summary: "Pakistan-focused weather client with saved cities and hourly forecasts.",
+        repository: "https://github.com/Anees040/weather-forecast-pk",
+      },
+      {
+        id: "flashcard-quiz",
+        name: "Flashcard Quiz App",
+        category: "CodeAlpha task",
+        summary: "Offline flashcard decks and a flip study mode, built during the CodeAlpha internship.",
+        repository: "https://github.com/Anees040/codealpha_FlashcardQuizApp",
+      },
+    ],
+  },
+  {
+    id: "automation",
+    label: "Test automation & coursework",
+    note: "Suites, full-stack targets and lab work.",
+    projects: [
+      {
+        id: "cypress-automation",
+        name: "Cypress Automation",
+        category: "Cypress + API mocking",
+        summary: "E-commerce flows with cy.intercept mocks, fixtures and API assertions.",
+        repository: "https://github.com/Anees040/Cypress_Automation",
+      },
+      {
+        id: "selenium-savvy-admin-tests",
+        name: "Selenium Savvy Admin Tests",
+        category: "pytest + Selenium",
+        summary: "Admin workflows with explicit waits, positive and negative paths, and cleanup.",
+        repository: "https://github.com/Anees040/selenium-savvy-admin-tests",
+      },
+      {
+        id: "savvy-admin-panel",
+        name: "Savvy Admin Panel",
+        category: "Full-stack target",
+        summary: "Next.js and Firebase admin panel used as the target for Cypress suites.",
+        repository: "https://github.com/Anees040/Savvy-AdminPanel",
+      },
+      {
+        id: "ast-labmid-automation",
+        name: "AST LabMid Automation",
+        category: "Selenium lab",
+        summary: "Fifteen Selenium exercises covering alerts, windows, uploads and dynamic loading.",
+        repository: "https://github.com/Anees040/AST_LabMid_Automation",
+      },
+      {
+        id: "selenium-labtask",
+        name: "Selenium LabTask",
+        category: "Puppeteer + Java",
+        summary: "Five e-commerce automation cases in Puppeteer and Java/Selenium.",
+        repository: "https://github.com/Anees040/Selenium_LabTask",
+      },
+      {
+        id: "simple-flask-app",
+        name: "simple-flask-app",
+        category: "DevOps coursework",
+        summary: "Flask service with Docker and a Jenkins multibranch pipeline.",
+        repository: "https://github.com/Anees040/simple-flask-app",
+      },
+    ],
+  },
+] as const;

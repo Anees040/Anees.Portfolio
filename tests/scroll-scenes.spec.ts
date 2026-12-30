@@ -95,7 +95,6 @@ test("image load, decode failure and image error all settle readiness", async ()
   expect(await waitForSceneReadiness({ ...scene, root: decodeRoot }, new AbortController().signal, Promise.resolve())).toBe(1);
 });
 
-const thread = (page: Page) => page.locator('[data-scroll-scene="follow-the-thread"]');
 const reference = (page: Page) => page.locator('[data-scroll-scene="motion-reference"]');
 const runtime = (page: Page) => page.locator('.scroll-scene-provider[data-scroll-runtime="ready"]');
 
@@ -105,7 +104,6 @@ async function loadReference(page: Page, hash = "") {
   await page.goto(`/${hash}`);
   await expect(reference(page)).toHaveAttribute("data-scene-mode", "pinned", { timeout: 10000 });
   await expect(workScene(page)).toHaveAttribute("data-scene-mode", "pinned", { timeout: 10000 });
-  await expect(thread(page)).toHaveAttribute("data-scene-mode", "pinned");
   await expect(runtime(page)).toHaveAttribute("data-scroll-scenes", "3");
   await expect(runtime(page)).toHaveAttribute("data-scroll-triggers", "3");
 }
@@ -315,7 +313,7 @@ test("hidden scenes stop visual writes and resume at absolute progress", async (
   await expect.poll(async () => Number(await reference(page).getAttribute("data-reference-progress"))).toBe(1);
 });
 
-test("route exit cleans the runtime; re-entry registers all three scenes exactly once", async ({ page }) => {
+test("route exit cleans the runtime; re-entry registers both scenes exactly once", async ({ page }) => {
   await loadReference(page);
   await chooseWork(page, "fitpilot");
   await page.locator("#fitpilot [data-work-case-link]").click();

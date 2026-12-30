@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ParticleEngine } from "../lib/particle-engine";
-import { credentials, profileContent, skillGroups } from "../lib/profile-content";
-import { caseStudies } from "../lib/case-studies";
 import AxeBuilder from "@axe-core/playwright";
+import { ParticleEngine } from "../lib/particle-engine";
+import { credentials, engineeringThemes, experienceEntries, journeySteps, profileContent, qualityCapabilities } from "../lib/profile-content";
+import { flagshipProjects } from "../lib/flagship-projects";
+import { moreProjectGroups } from "../lib/additional-projects";
 
 test.use({ screenshot: "off", video: "off", trace: "off" });
 const viewports = [[320,568],[360,640],[375,812],[390,844],[414,896],[430,932],[768,1024],[820,1180],[1024,768],[1280,720],[1440,900],[1920,1080],[2560,1440],[844,390],[1440,600]];
@@ -11,47 +12,34 @@ async function load(page: Page) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-for (const [width,height] of viewports) test(`corrected wordmarks and Contact fit ${width} × ${height}, including doubled text`, async ({ page }) => {
+test("content modules keep the verified project order, themes, journey and compact index", () => {
+  expect(flagshipProjects.map(project => project.slug)).toEqual(["sportlynk", "fitpilot", "sukoon", "eduverse"]);
+  expect(engineeringThemes.map(theme => theme.id)).toEqual(["mobile", "backend", "offline", "quality", "ai"]);
+  expect(journeySteps).toHaveLength(4);
+  expect(qualityCapabilities).toHaveLength(7);
+  expect(experienceEntries.map(entry => entry.id)).toEqual(["matric", "intermediate", "education", "codealpha"]);
+  expect(profileContent.resume).toBeUndefined();
+  expect(profileContent.linkedin).toBeUndefined();
+  const repositories = moreProjectGroups.flatMap(group => group.projects.map(project => project.repository));
+  expect(new Set(repositories).size).toBe(repositories.length);
+  expect(JSON.stringify(moreProjectGroups)).not.toMatch(/FitnessTracker/i);
+  expect(moreProjectGroups.flatMap(group => group.projects).every(project => project.name && project.summary && project.category && project.repository)).toBe(true);
+});
+
+for (const [width,height] of viewports) test(`homepage sections and Contact fit ${width} × ${height}, including doubled text`, async ({ page }) => {
   await page.setViewportSize({width,height}); await page.emulateMedia({reducedMotion:"reduce"}); await load(page);
   for (const enlarged of [false,true]) {
     if (enlarged) { await page.evaluate(() => { document.documentElement.style.fontSize="200%"; }); await page.waitForTimeout(100); }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
-    for(const selector of ['#skills','#education','#certificates','[data-professional-project]']) {
+    for(const selector of ['#about','#education','#certificates','[data-professional-project]','[data-journey-panel]','[data-engineering-topic]','[data-quality-capability]','[data-more-project]']) {
       for(const element of await page.locator(selector).all()) { const box=(await element.boundingBox())!; expect(box.x).toBeGreaterThanOrEqual(-1); expect(box.x+box.width).toBeLessThanOrEqual(width+1); }
     }
-    const wordmarks = await page.locator('[data-travel-title], [data-thread-title]').evaluateAll(elements=>elements.map(word=> {
-      const box=word.getBoundingClientRect(),safe=word.parentElement!.getBoundingClientRect();
-      return {title:word.textContent,left:box.left,right:box.right,safeLeft:safe.left,safeRight:safe.right,shown:getComputedStyle(word.parentElement!).display!=="none"&&box.width>0,hidden:word.closest('[aria-hidden="true"]')!==null};
-    }));
-    expect(wordmarks.length).toBe(8);
-    for (const word of wordmarks) { expect(word.hidden).toBe(true); if(word.shown){ expect(word.left,word.title!).toBeGreaterThanOrEqual(word.safeLeft-1); expect(word.right,word.title!).toBeLessThanOrEqual(word.safeRight+1); } }
     await page.evaluate(() => { document.getElementById('contact')!.scrollIntoView({block:'start'}); }); await page.waitForTimeout(100);
     const heading=(await page.locator('#contact-heading').boundingBox())!, header=(await page.locator('.site-header').boundingBox())!;
     expect(heading.y).toBeGreaterThanOrEqual(header.height); expect(heading.x+heading.width).toBeLessThanOrEqual(width+1);
     if (!enlarged || height>=768) expect(heading.y+heading.height).toBeLessThanOrEqual(height+1);
     await expect(page.locator('#contact').getByRole('link',{name:'Write to Anees'})).toHaveAttribute('href','mailto:muhammadanees0511@gmail.com');
   }
-});
-
-test('wordmark entrance reverses and holds a complete measured composition for reading', async ({page})=>{
-  await page.setViewportSize({width:1440,height:900}); await load(page);
-  const scene=page.locator('[data-scroll-scene="title-engineering"]'), word=scene.locator('[data-travel-title]');
-  const top=await scene.evaluate(element=>element.getBoundingClientRect().top+scrollY);
-  const x=()=>word.evaluate(element=>new DOMMatrix(getComputedStyle(element).transform).m41);
-  await page.evaluate(top=>scrollTo(0,top-850),top); await page.waitForTimeout(100); const start=await x();
-  await page.evaluate(top=>scrollTo(0,top-150),top); await page.waitForTimeout(100); const rest=await x();
-  await page.evaluate(top=>scrollTo(0,top+250),top); await page.waitForTimeout(100); expect(await x()).toBeCloseTo(rest,0);
-  await page.evaluate(top=>scrollTo(0,top-850),top); await page.waitForTimeout(100); expect(await x()).toBeCloseTo(start,0); expect(start).toBeGreaterThan(rest+50);
-  await page.emulateMedia({reducedMotion:'reduce'}); expect(await word.evaluate(element=>element.getBoundingClientRect().left>=element.parentElement!.getBoundingClientRect().left-1)).toBe(true);
-});
-
-test('wordmark fitting follows a font swap and a live text-size change',async({page})=>{
-  await page.setViewportSize({width:1440,height:900}); await page.emulateMedia({reducedMotion:'reduce'}); await load(page);
-  const word=page.locator('[data-scroll-scene="title-engineering"] [data-travel-title]');
-  await word.evaluate(element=>{element.style.fontFamily='Georgia, serif';});
-  await expect.poll(()=>word.evaluate(element=>element.getBoundingClientRect().width<=element.parentElement!.clientWidth+1)).toBe(true);
-  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
-  await expect.poll(()=>word.evaluate(element=>element.getBoundingClientRect().right<=element.parentElement!.getBoundingClientRect().right+1)).toBe(true);
 });
 
 for (const mode of ['main','worker'] as const) test(`portrait ${mode}: wide central response, held field, exact return and replay`,async({page})=>{
@@ -80,41 +68,48 @@ for (const mode of ['main','worker'] as const) test(`portrait ${mode}: wide cent
   expect(errors).toEqual([]);
 });
 
-test('professional profile uses approved roles, education, project-backed skills and a compact credentials empty state',async({page})=>{
+test('professional profile uses approved roles, education, engineering themes and a compact credentials empty state',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'}); await load(page);
   await expect(page.locator('#about')).toContainText(profileContent.practice);
-  await expect(page.locator('#education')).toContainText('Studying Software Engineering'); await expect(page.locator('#education')).toContainText('COMSATS University Islamabad');
+  await expect(page.locator('#education')).toContainText('BS Software Engineering'); await expect(page.locator('#education')).toContainText('COMSATS University Islamabad');
+  await expect(page.locator('#education')).toContainText('2023–2027'); await expect(page.locator('#education')).toContainText('In progress');
   await expect(page.locator('#education')).not.toContainText(/CGPA|graduated|award/i);
-  for(const group of skillGroups) { await expect(page.locator('#skills')).toContainText(group.name); for(const slug of group.projects) await expect(page.locator(`#skills a[href="/work/${slug}"]`).first()).toBeAttached(); }
-  for(const study of caseStudies) await expect(page.locator(`[data-professional-project="${study.slug}"]`)).toContainText(study.role);
-  await expect(page.locator('[data-professional-project="sportlynk"]')).toContainText('Not launched');
-  expect(credentials).toEqual([]); await expect(page.locator('#certificates')).toContainText('Verified certificates and credentials will appear here as I add them.');
+  for (const entry of experienceEntries) await expect(page.locator(`[data-experience="${entry.id}"]`)).toContainText(entry.title);
+  await expect(page.locator('[data-experience="codealpha"]')).toContainText('CodeAlpha');
+  for (const project of flagshipProjects) await expect(page.locator(`[data-professional-project="${project.slug}"]`)).toContainText(project.ownership);
+  await expect(page.locator('[data-professional-project="sportlynk"]')).toContainText('team of two');
+  for (const theme of engineeringThemes) await expect(page.locator(`[data-engineering-topic="${theme.id}"]`)).toContainText(theme.name);
+  for (const capability of qualityCapabilities) await expect(page.locator(`[data-quality-capability="${capability.id}"]`)).toContainText(capability.title);
+  expect(credentials).toEqual([]); await expect(page.locator('#certificates')).toContainText('Credentials are being added. Professional certifications — coming soon.');
   expect(await page.locator('#certificates').evaluate(element=>element.getBoundingClientRect().height)).toBeLessThan(200);
-  await expect(page.locator('#certificates img, #certificates li, a[download]')).toHaveCount(0);
-  await expect(page.locator('#evidence a[href="https://github.com/Anees040/FitPilot"]')).toHaveCount(1);
-  await expect(page.locator('#evidence a[href="https://github.com/Anees040/sukoon"]')).toHaveCount(1);
-  await expect(page.locator('#evidence a[href="https://github.com/Anees040/EduVerse"]')).toHaveCount(1);
+  await expect(page.locator('#certificates img, #certificates li, a[download], a[href$=".pdf"], a[href*="linkedin.com"]')).toHaveCount(0);
+  await expect(page.locator('#about a')).toHaveCount(0);
+  await expect(page.locator('#evidence a[href*="github.com/Anees040/"]')).toHaveCount(0);
+  await expect(page.locator('#contact a[href="https://github.com/Anees040"]')).toHaveCount(1);
 });
 
 test('professional sections retain accessible names, structure and contrast',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'}); await load(page);
-  const result=await new AxeBuilder({page}).include('#about').include('#skills').include('#evidence').analyze();
+  const result=await new AxeBuilder({page}).include('#about').include('#engineering').include('#quality').include('#evidence').analyze();
   expect(result.violations).toEqual([]);
 });
 
-test('skills and credentials anchors preserve keyboard focus and Contact actions',async({page,context})=>{
+test('section anchors preserve keyboard focus and Contact actions',async({page,context})=>{
   await context.grantPermissions(['clipboard-read','clipboard-write']); await page.emulateMedia({reducedMotion:'reduce'}); await load(page);
-  const skills=page.locator('#about a[href="#skills"]'); await skills.focus(); await skills.press('Enter'); await expect(page.locator('#skills')).toBeFocused();
+  const engineering=page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Engineering',exact:true});
+  await engineering.focus(); await engineering.press('Enter'); await expect(page.locator('#engineering')).toBeFocused();
   await page.goto('/#certificates'); await expect(page.locator('#certificates')).toBeVisible();
   await page.locator('#contact').scrollIntoViewIfNeeded(); const copy=page.getByRole('button',{name:'Copy email',exact:true}); await copy.focus(); await copy.press('Enter');
   await expect(page.locator('#email-copy-status')).toContainText(/copied/i); expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('muhammadanees0511@gmail.com');
 });
 
-test('without JavaScript the profile, skills, project evidence, certificates and original portrait remain available',async({browser})=>{
+test('without JavaScript the profile, engineering, project evidence, certificates and original portrait remain available',async({browser})=>{
   const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}); const page=await context.newPage();
   await page.goto('http://127.0.0.1:3100/#certificates',{waitUntil:'networkidle'});
-  await expect(page.locator('#certificates')).toContainText('Verified certificates and credentials will appear here as I add them.');
-  await expect(page.locator('#skills')).toContainText('Firebase Realtime Database'); await expect(page.locator('#education')).toContainText('COMSATS University Islamabad');
+  await expect(page.locator('#certificates')).toContainText('Credentials are being added. Professional certifications — coming soon.');
+  await expect(page.locator('#engineering')).toContainText('Mobile application architecture');
+  await expect(page.locator('#work')).toContainText('Firebase Auth');
+  await expect(page.locator('#education')).toContainText('COMSATS University Islamabad');
   await expect(page.locator('[data-professional-project]')).toHaveCount(4); await expect(page.locator('.character-portrait')).toHaveAttribute('alt','Photograph of Muhammad Anees.');
   await expect(page.locator('.particle-canvas')).toHaveCount(0); await context.close();
 });

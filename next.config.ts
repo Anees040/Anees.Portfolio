@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1", "[::1]"],
+  async redirects() {
+    return [{ source: "/concept", destination: "/", permanent: false }];
+  },
   images: {
     localPatterns: [
       { pathname: "/**", search: "" },

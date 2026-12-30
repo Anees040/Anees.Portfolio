@@ -1,5 +1,22 @@
 # Personal content still needed
 
+## Redesign inputs — 27 December 2026
+
+The 27 December redesign stops for owner review with these inputs outstanding. Nothing below blocks the current build; every affected slot is hidden or omitted rather than filled with placeholder content.
+
+| Input | What is needed | Current behaviour |
+| --- | --- | --- |
+| Four role-specific CV PDFs | `reference/cv-source/flutter-developer.pdf`, `backend-developer.pdf`, `qa-automation.pdf`, `full-stack-developer.pdf` (folder is now Git-ignored and was empty/absent in this checkout) | Not read; CV-derived figures rely on the owner brief and the earlier single-CV review |
+| Public CV approval and file choice | Approve which tailored PDF(s) may be published, confirm redaction of the phone number and LinkedIn URL found in the existing PDF, and say whether the tracked `public/files/Muhammad-Anees-CV.pdf` should be replaced or removed from Git tracking | `profileContent.resume` stays unset; Hero and Contact Download CV actions stay hidden; the tracked PDF is not linked anywhere |
+| CV selector UI | After the four PDFs are reviewed: a compact single "Download CV" action with a small menu of the three tailored versions (Flutter, Backend, QA Automation). No three large buttons and no career-selection section | Not built yet; requires the approved public files first |
+| LinkedIn URL | Exact public profile URL | `profileContent.linkedin` unset; Contact hides the LinkedIn link |
+| Demo or APK links | Only if a real, working destination exists for FitPilot, Sukoon, EduVerse or SportLynk | No secondary demo/APK actions are rendered; each flagship has one case-study link |
+| SportLynk repository visibility | Confirm whether `Anees040/SportLynk` returns to private or stays public for continued source access | Genuine screenshots are now imported and shown; no GitHub link/button is rendered on the portfolio, so the site does not depend on repository visibility |
+| Production domain and SEO | Confirm the production domain for `NEXT_PUBLIC_SITE_URL`, canonical URL, Open Graph image URL, sitemap and robots | Metadata includes a branded OG card at `public/brand/og-card.png` but references no absolute URL, canonical, sitemap or robots until the domain is set |
+| Certificates | Verified records and optional images, issuing organisation, issue/expiry dates and verification URLs | `#certificates` keeps the deliberate empty state “Credentials are being added. Professional certifications — coming soon.” |
+
+The existing `public/files/Muhammad-Anees-CV.pdf` is tracked in the baseline commit `347ad4a` (303,368 bytes), contrary to the "untracked" wording in the 26 December note below. Removing it from tracking or history needs explicit owner approval and is not done here.
+
 ## CV review and security remediation — 26 December 2026
 
 **CV (private, not yet linked).** A local `public/files/Muhammad-Anees-CV.pdf` (two pages, 303,368 bytes, untracked) is present. Its text was extracted and reviewed privately; no CV content is reproduced here or anywhere in the repository. It states the BS Software Engineering program at COMSATS University Islamabad (expected 2027) and the CodeAlpha Flutter App Development internship (virtual, task-based, July–August 2026) with the Flashcard Quiz task. Before `profileContent.resume` is set and the Hero/Contact Download CV actions appear, the owner must:

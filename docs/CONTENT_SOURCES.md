@@ -1,5 +1,16 @@
 # Verified content and asset sources
 
+## Redesign claim basis — 27 December 2026
+
+The redesign rewrote homepage copy, added `lib/flagship-projects.ts` and `lib/additional-projects.ts`, and moved journey, engineering-theme and quality-capability data into `lib/profile-content.ts`. Claim sources and boundaries for that work:
+
+- **Owner brief:** the four flagship descriptions, ownership lines, technology lists, the positioning sentence, the three job directions, the 95-screen / 306-endpoint-declaration SportLynk figures, 34 screens / 500+ tests across 65 files for FitPilot, 197 tests for Sukoon, and six platforms / 54 screens / 38 services / 11-module admin console / 89 fixed defects for EduVerse come from the owner's 27 December brief.
+- **Earlier CV review:** the 26 December CV review (recorded in `PERSONAL_CONTENT_NEEDED.md` and `BUILD_LOG.md`) covered a single two-page CV. The four role-specific PDFs named in the brief (`flutter-developer.pdf`, `backend-developer.pdf`, `qa-automation.pdf`, `full-stack-developer.pdf`) were **not present** in `reference/cv-source/` in this checkout, so no fresh PDF read occurred and `reference/cv-source/` is now Git-ignored. The owner brief and the earlier review are the basis for CV-derived numbers; they are labelled "CV documents …" in the interface and are not independently re-verified here.
+- **Repository review (25 December 2026):** the twelve public repositories were read at source level before the earlier revamp. The redesign reuses those findings: Smart Campus (Jest/Supertest against `mongodb-memory-server`), Cypress Automation (six specs, `cy.intercept` mocks/spies), Selenium Savvy Admin Tests (eight pytest functions, explicit waits), AST LabMid (15 tests), Savvy Admin Panel (seven Cypress specs including visual regression), FitPilot (65 Dart test files, GitHub Actions workflow with `flutter analyze` and `flutter test`), Sukoon (18 Dart test files). No pass rate or coverage percentage is claimed, and no hardcoded test credential is reproduced; the Cypress excerpt is adapted and omits credentials and mock bodies.
+- **Not registered:** `profileContent.resume`, `profileContent.linkedin`, and any demo/APK URL. The Hero/Contact Download CV actions stay hidden. `public/files/Muhammad-Anees-CV.pdf` (tracked in baseline commit `347ad4a`, 303,368 bytes; prior review found a phone number and LinkedIn URL inside) remains unlinked and must be approved, redacted or removed from tracking by the owner.
+- **Assets:** SportLynk now uses seven genuine application screens retrieved from the owner's temporarily public repository (see “SportLynk screenshots — 29 December 2026”); the labelled conceptual court remains only as image-failure fallback. FitPilot, Sukoon and EduVerse use the existing genuine repository screens in `public/projects/`. The About desk illustration is no longer rendered (file preserved on disk). The approved portrait in the Hero is unchanged and the private reference photograph remains unpublished.
+- **Additional projects:** the 11 entries in `lib/additional-projects.ts` are the repositories already reviewed on 25 December, regrouped into Backend & APIs (Smart Campus Service Request API, CareSchedule, DevInterview), Additional Flutter apps (Weather Forecast PK, Flashcard Quiz App) and Test automation & coursework (Cypress Automation, Selenium Savvy Admin Tests, Savvy Admin Panel, AST LabMid Automation, Selenium LabTask, simple-flask-app). `codealpha_FitnessTrackerApp` is still excluded as a FitPilot duplicate.
+
 ## Additional repository review — 25 December 2026
 
 Twelve public GitHub repositories were cloned to a temporary directory outside the repository and read at source level on 25 December 2026 before any were added to the portfolio. README claims were not published without source inspection. The curated set is **7 main projects** in `lib/additional-projects.ts` plus **4 supporting coursework projects** in its compact secondary list, which keeps the featured portfolio at 7–10 meaningful projects per the revamp brief. `codealpha_FitnessTrackerApp` was inspected and rejected: its scope duplicates FitPilot, so it is not presented as a separate project.
@@ -93,8 +104,12 @@ Each shipping screenshot also embeds its exact origin and acquisition date in JP
 - `public/projects/sukoon-home.jpeg`: https://raw.githubusercontent.com/Anees040/sukoon/main/assets/screenshots/home_screen.jpeg
 - `public/projects/eduverse-home.png`: https://raw.githubusercontent.com/Anees040/EduVerse/main/docs/screenshots/student_home_dashboard.png
 - Historical Hero/former workspace: original architectural vector/CSS geometry and owner-approved illustrations. The owner approved `public/assets/character/anees-character-primary.png` and `anees-character-sheet.png` during Phase 2 completion. The earlier Hero used the optimized primary cutout. Those originals and the former standing/seated derivatives remain preserved; current identity positions use the newly approved public photograph described above. No likeness or in-between frame was generated. See `public/images/character/README.md`. The MA study remains the fallback.
-- SportLynk: newly authored geometric court, labeled “Concept illustration.” Not a product screenshot or validated architecture diagram.
+- SportLynk: seven genuine application screens in `public/projects/sportlynk/` (mobile home, venue booking, matchmaking, tournament overview; owner slot calendar, owner tournaments; admin overview), retrieved 29 December 2026 from `https://github.com/Anees040/SportLynk` at commit `1999fa5a55614ffabd548712c47139aabfd2c196` after verifying anonymous public access. Two additional owner-dashboard captures were excluded for privacy/claim risk; the owner name in the slot-calendar and tournaments captures was redacted with a plain patch. Images were converted to WebP at original proportions. The geometric court remains in code only as a labelled concept fallback if images fail; it is not a validated architecture diagram.
 - MA monogram: original vector drawn for this portfolio.
+
+### SportLynk screenshots — 29 December 2026
+
+Anonymous access to `https://github.com/Anees040/SportLynk` was verified without authentication (GitHub API `private=false`, default branch `main`, commit `1999fa5a55614ffabd548712c47139aabfd2c196`). Seven assets were retrieved and converted to WebP under `public/projects/sportlynk/`. Excluded: a mobile owner-dashboard capture showing a person's name prominently and a pricing-demand dashboard capture carrying a simulation-trained claim and a browser URL overlay. Redacted: the owner name in `web-owner-slot-calendar.webp` and `web-owner-tournaments.webp`. No credentials, `.env` files, configuration or unrelated repository contents were copied, and the SportLynk repository was not modified.
 
 ## Open verification
 
@@ -129,7 +144,7 @@ Acquired on 16 November 2026 from the project repositories at the reviewed revis
 | `eduverse-teacher.webp` | `Anees040/EduVerse/docs/screenshots/teacher_home_dashboard.png` |
 | `eduverse-admin.webp` | `Anees040/EduVerse/docs/screenshots/admin_dashboard_overview.png` |
 
-Screenshot numbers are documentary application content, not portfolio usage or impact metrics. SportLynk has no product screenshot in this delivery.
+Screenshot numbers are documentary application content, not portfolio usage or impact metrics. SportLynk's genuine screens are recorded in the 29 December 2026 note above; its architecture diagram remains conceptual.
 
 The provenance tool also produced format-compatible `.webp.json` origin sidecars for the nine gallery images and three existing character derivatives. Final scan: 15 shipping rasters, zero missing provenance. Before/after raw RGBA hashes verify all 12 affected images retain exactly the same decoded pixels and dimensions (`.qa/phase3-finish/raster-provenance-check.json`). Approved character source originals were untouched.
 

@@ -44,7 +44,13 @@ export const caseStudies: CaseStudy[] = [
       { title: "Bring the players together", body: "Teams, captain invitations and an opponent search connect the reservation to an actual game. These are intended relationships, rather than a claim of a released end-to-end journey." },
       { title: "Play and continue", body: "Check-in, match results and future competitive rankings should have a clear relationship to the session. The next game should build on reliable records, rather than another scattered conversation." },
     ] },
-    screenshots: [], technologies: [],
+    screenshots: [
+      { src: "/projects/sportlynk/mobile-matchmaking.webp", width: 702, height: 1600, alt: "SportLynk mobile matchmaking screen showing player and team discovery.", caption: "Mobile app \u00b7 Matchmaking" },
+      { src: "/projects/sportlynk/mobile-tournament-overview.webp", width: 702, height: 1600, alt: "SportLynk mobile tournament overview showing competition details and participation.", caption: "Mobile app \u00b7 Tournaments" },
+      { src: "/projects/sportlynk/web-owner-tournaments.webp", width: 1600, height: 841, alt: "SportLynk web dashboard for venue-owner tournament management.", caption: "Web dashboard \u00b7 Tournaments" },
+      { src: "/projects/sportlynk/web-admin-overview.webp", width: 1600, height: 844, alt: "SportLynk admin web dashboard showing platform management overview.", caption: "Web dashboard \u00b7 Admin overview" },
+    ],
+    technologies: ["Flutter", "React / Vite", "Node.js / Express", "PostgreSQL", "Socket.IO", "FastAPI"],
     architecture: { title: "A game is a connected system.", conceptual: true, description: "This is my conceptual product map: the player, venue and match meet around a booking. It describes the direction we are developing, rather than a verified backend.", nodes: [
       { title: "Player & team", technology: "Product scope · In development", body: "Accounts, profiles, captains and invitations establish who is participating. Team membership and individual player identity need separate responsibilities." },
       { title: "Venue & booking", technology: "Product scope · In development", body: "Discovery, owner availability, reservations, payment state and check-in establish where and when the session can happen." },
@@ -63,7 +69,7 @@ export const caseStudies: CaseStudy[] = [
     outcomes: "SportLynk remains our flagship Final Year Project in development. The initial Pakistan focus, indoor football and cricket audience, and booking and competition direction are established. I’m presenting that direction honestly while our team continues the implementation; there is no production launch or usage claim.",
     lessons: [{ title: "Start from the coordination problem", body: "Thinking through one game makes the connections visible: player identity, owner availability, team relationships and payment state all affect the same outcome. That perspective helps me ask more useful engineering questions than considering each screen in isolation." }],
     links: [{ label: "Talk with me about SportLynk", href: "mailto:muhammadanees0511@gmail.com?subject=SportLynk%20project" }],
-    nextSteps: ["Continue the player, owner and competitive workflows with my team.", "Establish and verify booking-state, payment and conflict-prevention behavior.", "Share genuine application screens and module completion as the work becomes ready."],
+    nextSteps: ["Continue the player, owner and competitive workflows with my team.", "Establish and verify booking-state, payment and conflict-prevention behavior.", "Share further application screens and verified module completion as the work becomes ready."],
   },
   {
     slug: "fitpilot", name: "FitPilot", category: "Fitness · Food & activity", status: "Core features built",

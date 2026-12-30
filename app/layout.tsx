@@ -8,14 +8,32 @@ const display = Instrument_Serif({ variable: "--font-instrument-serif", weight: 
 const sans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], display: "swap" });
 const mono = IBM_Plex_Mono({ variable: "--font-ibm-plex-mono", weight: "400", subsets: ["latin"], display: "swap" });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+const socialImage = siteUrl
+  ? { url: `${siteUrl}/brand/og-card.png`, width: 1200, height: 630, alt: "Muhammad Anees — Software Developer. Flutter, backend engineering and software quality." }
+  : undefined;
+
 export const metadata: Metadata = {
+  ...(siteUrl ? { metadataBase: new URL(siteUrl), alternates: { canonical: "/" } } : {}),
   title: "Muhammad Anees — Software Developer",
   description: "Muhammad Anees is a Software Engineering student building thoughtful mobile applications and practical digital products. Explore SportLynk, FitPilot, Sukoon, and EduVerse.",
   applicationName: "Muhammad Anees — Personal Portfolio",
   authors: [{ name: "Muhammad Anees", url: "https://github.com/Anees040" }],
   icons: { icon: "/brand/monogram.svg" },
-  openGraph: { title: "Muhammad Anees — Thoughtful software, real-world problems.", description: "Mobile development, backend engineering, and product thinking. A selection of work by Muhammad Anees.", type: "website", locale: "en_US" },
-  twitter: { card: "summary", title: "Muhammad Anees — Software Developer", description: "Thoughtful software for real-world problems." },
+  openGraph: {
+    title: "Muhammad Anees — Software Developer",
+    description: "Flutter applications, backend systems and software quality. Selected work: SportLynk, FitPilot, Sukoon and EduVerse.",
+    type: "website",
+    siteName: "Muhammad Anees",
+    locale: "en_US",
+    ...(siteUrl && socialImage ? { url: `${siteUrl}/`, images: [socialImage] } : {}),
+  },
+  twitter: {
+    card: socialImage ? "summary_large_image" : "summary",
+    title: "Muhammad Anees — Software Developer",
+    description: "Flutter applications, backend systems and software quality.",
+    ...(socialImage ? { images: [socialImage.url] } : {}),
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#F4F0E8", width: "device-width", initialScale: 1, viewportFit: "cover" };

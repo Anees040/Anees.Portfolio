@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir, writeFile } from "node:fs/promises";
-import { loadThread, seekThread } from "./thread-helpers";
+import { engineeringThemes } from "../lib/profile-content";
+import { expectJourneySteps, journeyPinSpacer, journeyScene, journeySection, loadJourney } from "./journey-helpers";
 
 const output = ".qa/phase3-finish";
 const slugs = ["sportlynk", "fitpilot", "sukoon", "eduverse"];
@@ -184,37 +185,33 @@ for (const mode of ["unprotected", "protected"] as const) {
   });
 }
 
-test("engineering native chapters work by keyboard and connect to project evidence", async ({ page }) => {
-  await page.goto("/");
-  const chapters = page.locator(".engineering-area");
-  for (let i = 0; i < 6; i++) {
-    const chapter = chapters.nth(i);
-    if (!await chapter.getAttribute("open").then(v => v !== null)) {
-      await chapter.locator("summary").focus();
-      await page.keyboard.press("Enter");
-    }
-    await expect(page.locator(".engineering-area[open]")).toHaveCount(1);
-    await expect(chapter.locator(".engineering-answer")).toBeVisible();
-    await expect(chapter.locator('.engineering-projects a[href^="/work/"]').first()).toBeVisible();
+test("engineering themes expose problem, decision, reason and one project link each", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const themes = page.locator("[data-engineering-topic]");
+  await expect(themes).toHaveCount(engineeringThemes.length);
+  for (const [index, theme] of engineeringThemes.entries()) {
+    const item = themes.nth(index);
+    await expect(item).toHaveAttribute("data-engineering-topic", theme.id);
+    await expect(item.getByRole("heading", { level: 3 })).toHaveText(theme.name);
+    await expect(item).toContainText(theme.problem);
+    await expect(item).toContainText(theme.decision);
+    await expect(item).toContainText(theme.why);
+    const links = item.locator("a[href]");
+    await expect(links).toHaveCount(1);
+    await expect(links).toHaveAttribute("href", theme.link.href);
+    if (theme.flow) await expect(item.getByRole("list", { name: `${theme.name} sequence` }).locator("li")).toHaveCount(theme.flow.length);
   }
 });
 
-test("build trail follows reversible scroll and live reduced motion settles the path", async ({ page }) => {
-  await loadThread(page, 1440, 1000);
-  const trail = page.locator(".trail-layout");
-  const progress: number[] = [];
-  for (const fraction of [0.15, 0.65, 0.35]) {
-    await seekThread(page, fraction);
-    await expect(trail).toHaveAttribute("data-trail-motion", "active");
-    await expect.poll(async () => Number(await trail.getAttribute("data-trail-progress"))).toBeCloseTo(fraction, 2);
-    progress.push(Number(await trail.getAttribute("data-trail-progress")));
-  }
-  expect(progress[1]).toBeGreaterThan(progress[0]);
-  expect(progress[2]).toBeLessThan(progress[1]);
+test("animated journey renders four steps, pins on desktop and settles under reduced motion", async ({ page }) => {
+  await loadJourney(page, 1440, 1000);
+  await expectJourneySteps(page);
+  await expect(journeyScene(page)).toHaveAttribute("data-scene-mode", "pinned");
+  await expect(journeyPinSpacer(page)).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(trail).toHaveAttribute("data-trail-motion", "static");
-  await expect(trail).toHaveAttribute("data-trail-progress", "1.000");
-  await expect(page.locator(".trail-copper")).toHaveCSS("stroke-dashoffset", "0px");
+  await expect(journeyScene(page)).toHaveAttribute("data-scene-mode", "static");
+  await expect(journeyPinSpacer(page)).toHaveCount(0);
+  for (const step of await journeySection(page).locator("[data-journey-panel]").all()) { await expect(step).toHaveCSS("transform", "none"); await expect(step).toHaveCSS("opacity", "1"); }
 });
 
 for (const width of [320, 375, 390, 414, 768, 1024, 1280, 1440, 1920]) {
@@ -247,7 +244,7 @@ for (const width of [320, 375, 390, 414, 768, 1024, 1280, 1440, 1920]) {
 
 test("case galleries enlarge genuine images, close with Escape, and restore focus", async ({ page }) => {
   for (const slug of slugs.slice(1)) {
-    await page.goto(`/work/${slug}`);
+    await page.goto(`/work/${slug}`, { waitUntil: "networkidle" });
     const trigger = page.locator(".gallery-image-trigger").first();
     await trigger.focus();
     await page.keyboard.press("Enter");
@@ -269,8 +266,7 @@ test("case studies and new native disclosures remain useful without JavaScript",
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:3100");
-  await page.locator(".engineering-area").nth(1).locator("summary").click();
-  await expect(page.locator(".engineering-area").nth(1).locator(".engineering-answer")).toBeVisible();
+  await expect(page.locator("[data-engineering-topic]")).toHaveCount(engineeringThemes.length);
   await page.locator(".lab-reading summary").click();
   await expect(page.locator(".lab-reading")).toContainText("A reads available");
   await expect(page.getByRole("button", { name: "Start scenario" })).toBeDisabled();

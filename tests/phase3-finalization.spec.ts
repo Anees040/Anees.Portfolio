@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { chooseWork, loadWork, workScene } from "./work-helpers";
-import { chooseThread, expectStackedThread, loadThread, threadScene } from "./thread-helpers";
+import { expectJourneySteps, journeyPinSpacer, journeyScene, journeySection, loadJourney } from "./journey-helpers";
+import { flagshipProjects } from "../lib/flagship-projects";
 
 type ParticleTransition = { state?: string; phase?: string; maxDisplacement?: number; frames?: number };
 
@@ -175,52 +176,42 @@ test("DPR two uses adequate sampling or the crisp photograph after a larger resi
   await expect(portrait).toHaveAttribute("data-particle-state", "resting"); await context.close();
 });
 
-test("thread chapters seek, synchronize, reverse, expose correct links and release the sticky archive", async ({ page }) => {
-  await loadThread(page, 1440, 1000);
-  const trail = page.locator(".trail-layout");
-  let previous = "";
-  for (const index of [0, 2, 4, 1]) {
-    const link = page.getByRole("navigation", { name: "Journey chapters" }).locator("a").nth(index);
-    await chooseThread(page, index);
-    await expect(link).toHaveAttribute("aria-current", "step");
-    await expect(trail).toHaveAttribute("data-trail-chapter", String(index + 1));
-    await expect(page.locator(".trail-chapters > li").nth(index)).toBeFocused();
-    const progress = (await trail.getAttribute("data-trail-progress"))!;
-    expect(progress).not.toBe(previous); previous = progress;
-    await expect(trail.locator(`.thread-scene-sheet[data-sheet="${index}"]`)).toHaveCSS("visibility", "visible");
-  }
-  await page.locator("#playground").scrollIntoViewIfNeeded();
-  await expect.poll(async () => (await threadScene(page).locator("[data-thread-stage]").boundingBox())!.y).toBeLessThan(0);
-  expect((await threadScene(page).locator("[data-thread-stage]").boundingBox())!.y).toBeLessThan(0);
+test("animated journey replaces the static strip with four readable scroll-driven steps", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expectStackedThread(page);
-  await expect(trail).toHaveAttribute("data-trail-motion", "static");
-  await expect(page.locator(".trail-reading-artifact").first()).toBeVisible();
+  await loadJourney(page, 1440, 1000);
+  await expectJourneySteps(page);
+  await expect(page.locator("#playground")).toHaveCount(1);
+  await expect(page.locator("#quality")).toHaveCount(1);
+  await expect(journeyScene(page)).toHaveAttribute("data-scene-mode", "static");
+  await expect(journeyPinSpacer(page)).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(journeyScene(page)).toHaveAttribute("data-scene-mode", "pinned");
+  await expect(journeyPinSpacer(page)).toHaveCount(1);
+  await expect(journeySection(page).locator("[data-journey-panel]").first()).toBeVisible();
 });
 
-for (const slug of ["sportlynk", "fitpilot", "sukoon", "eduverse"]) {
-  test(`work ${slug} changes project, authentic artifact, notes and documented build record`, async ({ page }) => {
+for (const project of flagshipProjects) {
+  test(`work ${project.slug} keeps its scene, genuine visual and documented case-study destination`, async ({ page }) => {
     await loadWork(page); const studio = page.locator("#work");
-    await chooseWork(page, slug);
-    await expect(workScene(page)).toHaveAttribute("data-work-project", slug);
-    const project = studio.locator(`[data-project="${slug}"]`);
-    await expect(project.locator('[data-work-view="projects"]')).toBeVisible();
-    await expect(project.locator("[data-work-case-link]")).toHaveAttribute("href", `/work/${slug}`);
-    if (slug === "sportlynk") { await expect(project.locator(".folio-artifact")).toContainText("Conceptual"); await expect(project.locator(".folio-artifact img")).toHaveCount(0); }
-    else {
-      const images = project.locator("[data-work-screens] img");
+    await chooseWork(page, project.slug);
+    await expect(workScene(page)).toHaveAttribute("data-work-project", project.slug);
+    const panel = studio.locator(`[data-project="${project.slug}"]`);
+    await expect(panel.locator("[data-work-case-link]")).toHaveAttribute("href", `/work/${project.slug}`);
+    await expect(panel).toContainText(project.ownership);
+    await expect(panel).toContainText(project.description);
+    await expect(panel).toContainText(project.status);
+    await expect(studio.getByRole("radio")).toHaveCount(0);
+    if (project.slug === "sportlynk") {
+      const images = panel.locator("[data-work-screens] img");
+      await expect(images).toHaveCount(3);
+      for (const image of await images.all()) { await expect(image).toBeInViewport(); await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true); }
+    } else {
+      const images = panel.locator("[data-work-screens] img");
       await expect(images).toHaveCount(3);
       for (const image of await images.all()) { await expect(image).toBeInViewport(); await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true); }
     }
-    await studio.getByRole("radio", { name: "Engineering Notes" }).check();
-    await expect(project.locator('[data-work-view="notes"]')).toBeVisible(); await expect(project.locator('[data-work-view="notes"] section')).toHaveCount(2);
-    await expect(project.locator('[data-work-view="notes"]').getByRole("link", { name: "Open the complete study" })).toHaveAttribute("href", `/work/${slug}#decisions`);
-    await studio.getByRole("radio", { name: "Build Log" }).check();
-    await expect(project.locator('[data-work-view="log"]')).toContainText("not a reconstructed commit history");
-    await expect(project.locator('[data-work-view="log"] li').first()).toBeVisible();
-    await project.locator('[data-work-view="log"]').getByRole("link", { name: "Read the project record" }).click();
-    await expect(page).toHaveURL(new RegExp(`/work/${slug}#outcome$`));
-    await expect(page.locator("#outcome")).toBeInViewport();
+    await panel.locator("[data-work-case-link]").click();
+    await expect(page).toHaveURL(new RegExp(`/work/${project.slug}$`));
   });
 }
 
@@ -233,7 +224,7 @@ for (const failure of [false, true]) {
     await expect(status).toContainText(failure ? "Copy unavailable" : "Copied. Ready");
     if (!failure) expect(await page.evaluate(() => (window as Window & { copiedEmail?: string }).copiedEmail)).toBe("muhammadanees0511@gmail.com");
     await expect(page.getByRole("link", { name: "Write to Anees" })).toHaveAttribute("href", "mailto:muhammadanees0511@gmail.com");
-    await expect(page.getByRole("link", { name: "Explore my GitHub" })).toHaveAttribute("href", "https://github.com/Anees040");
+    await expect(page.locator("#contact").getByRole("link", { name: "Explore my GitHub", exact: true })).toHaveAttribute("href", "https://github.com/Anees040");
     await expect(page.locator("#contact form")).toHaveCount(0); await expect(page.locator("#ask-anees")).toBeHidden();
     await page.emulateMedia({ reducedMotion: "reduce" }); await page.getByRole("link", { name: "Back to top", exact: true }).click();
     await expect(page.locator("#home")).toBeFocused(); await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(10);
