@@ -40,14 +40,6 @@ export const workspaceCharacterAssets: CharacterAssets | null = {
   },
 };
 
-export const aboutCharacterAssets: CharacterAssets | null = {
-  idle: {
-    src: "/assets/character/anees-working-illustration.png", width: 1402, height: 1122,
-    alt: "Illustration of Muhammad Anees in a black hoodie, working at a laptop.",
-    unoptimized: true,
-  },
-};
-
 export function characterFrames(assets: CharacterAssets, state: CharacterState): readonly CharacterFrame[] {
   const value = state === "idle" ? assets.idle : assets.states?.[state] ?? assets.idle;
   return "frames" in value ? value.frames : [value];

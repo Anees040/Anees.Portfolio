@@ -11,7 +11,7 @@
 | `public/images/character/desktop/anees-idle.webp` | 800×1200 WebP, alpha, single image | Static primary derivative; only idle registered |
 | `public/images/character/desktop/anees-workspace-idle.webp` | 480×480 WebP, alpha, single image | Cropped standing illustration; no airborne/landing states |
 | `public/images/character/desktop/anees-workspace-working.webp` | 480×480 WebP, alpha, single image | Whole seated desk pose; head/hands/body/equipment are flattened, with different scale/pose from standing |
-| `anees-working-illustration.png` and `public/assets/character/anees-working-illustration.png` | 1402×1122 PNG, alpha, single image | Intact supplied desk scene; zero independent anatomical/workspace layers |
+| Owner-supplied working illustration | 1402×1122 PNG, alpha, single image | Historical approved asset; root and public copies removed 2027-01-01 at owner's request. Not shipped or rendered; measurements below are archival |
 
 Preserved Phase 2 completion/resume copies of the primary and contact sheet match current originals by SHA-256, so they do not supply additional frames. Other snapshot registrations contain the same static states. `lib/character-assets.ts` supports optional sequences as a type, but none are registered. No Anees game manifest supplies frame rectangles, pivot/baseline, per-frame duration, sequence order or state transitions. The existing guide and derivative sidecars document owner-approved static artwork provenance/use, not approval/export rights for a nonexistent game sequence. Reference atlas JSON under `.qa/phase3r/references/` belongs to Elliott's research material and is study-only; QA recording frames are page captures, not character art.
 
@@ -35,7 +35,7 @@ Proposed controls: Start, Pause/Resume, Restart and Next Task; native gate/path 
 
 The owner confirms local `photo.png` is the only supplied original photograph. `sharp` and PNG-header measurements: **1268×1240 RGB**, 1,936,933 bytes; `public/assets/profile/photo.png` is byte-identical. The earlier 402×421 brief size is not the actual asset. Hero uses this original unchanged, with a CSS ellipse matched by the canvas sampler; maximum image display is 468px. No separate treated photograph or reliable local segmentation tool is registered. No removal model/service was installed or used; the background remains intentionally visible within the ellipse.
 
-`anees-working-illustration.png` and its public copy are **1402×1122 RGBA**, 1,264,472 bytes, with 760,856 fully transparent pixels. Visual inspection confirms one flattened scene containing character, laptop, table, books, plant, mug and notebook. It is the sole static About artwork, without duplicate portrait/captions. None of its head, hands, body, laptop, light or desk objects is independently represented. Earlier originals, contact sheet and derivatives remain preserved; no synthetic frames or identity substitutions are made.
+The formerly approved working illustration measured **1402×1122 RGBA**, 1,264,472 bytes, with 760,856 fully transparent pixels. It was one flattened scene containing character, laptop, table, books, plant, mug and notebook; none of its head, hands, body, laptop, light or desk objects was independently represented. Both root and public copies were removed on 2027-01-01 at the owner's request because the current About does not render it. Earlier artwork originals, contact sheet and derivatives remain preserved; no synthetic frames or identity substitutions are made.
 
 ### Separate art required before modular workspace or game work
 

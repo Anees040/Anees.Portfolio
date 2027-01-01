@@ -5,7 +5,6 @@ import { profileContent } from "../lib/profile-content";
 
 test.use({ screenshot: "off", video: "off", trace: "off" });
 const photograph = "/assets/profile/photo.png";
-const illustration = "/assets/character/anees-working-illustration.png";
 
 async function load(page: Page, width = 1440, height = 900, reducedMotion: "reduce" | "no-preference" = "reduce") {
   await page.addInitScript(() => { Object.defineProperty(navigator, "maxTouchPoints", { value: 0 }); });
@@ -30,17 +29,12 @@ async function expectFacts(page: Page) {
   await expect(about.locator('a[href$=".pdf"], a[href*="linkedin.com"]')).toHaveCount(0);
 }
 
-test("shipping PNGs preserve the exact owner-supplied bytes, measured dimensions and alpha format", async ({ request }) => {
-  for (const asset of [
-    { src: photograph, hash: "919ee923ea6841660582aa8eb87cfc5f04b4bcd9b92d7341455d494e6e9a33e3", width: 1268, height: 1240, colorType: 2 },
-    { src: illustration, hash: "df7b85d050b1d893a953483e47c98df3d9a12eac1a968e8c0b817f5245306d67", width: 1402, height: 1122, colorType: 6 },
-  ]) {
-    const original = await readFile('public' + asset.src);
-    expect(createHash("sha256").update(original).digest("hex")).toBe(asset.hash);
-    expect(original.readUInt32BE(16)).toBe(asset.width); expect(original.readUInt32BE(20)).toBe(asset.height); expect(original[25]).toBe(asset.colorType);
-    const response = await request.get(asset.src);
-    expect(response.status()).toBe(200); expect(response.headers()["content-type"]).toContain("image/png"); expect(await response.body()).toEqual(original);
-  }
+test("the shipping photograph preserves its owner-supplied bytes and measured dimensions", async ({ request }) => {
+  const original = await readFile("public" + photograph);
+  expect(createHash("sha256").update(original).digest("hex")).toBe("919ee923ea6841660582aa8eb87cfc5f04b4bcd9b92d7341455d494e6e9a33e3");
+  expect(original.readUInt32BE(16)).toBe(1268); expect(original.readUInt32BE(20)).toBe(1240); expect(original[25]).toBe(2);
+  const response = await request.get(photograph);
+  expect(response.status()).toBe(200); expect(response.headers()["content-type"]).toContain("image/png"); expect(await response.body()).toEqual(original);
   expect(profileContent.photograph).toMatchObject({ src: photograph, width: 1268, height: 1240 });
 });
 
@@ -54,10 +48,15 @@ test("Hero alone owns the original identity portrait, with an integrated ellipti
   await expectFacts(page);
 });
 
-test("About uses no desk illustration or stock image and keeps its linen surface", async ({ page }) => {
+test("About renders no desk illustration or stock image", async ({ page }) => {
   await load(page);
   await page.locator("#about").scrollIntoViewIfNeeded();
-  await expect(page.locator('#about img, #about [data-about-working], #about [data-about-image], img[src="/assets/character/anees-working-illustration.png"]')).toHaveCount(0);
+  await expect(page.locator("#about img, #about [data-about-working], #about [data-about-image]")).toHaveCount(0);
+});
+
+test("About keeps its linen surface and truthful facts", async ({ page }) => {
+  await load(page);
+  await page.locator("#about").scrollIntoViewIfNeeded();
   await expect(page.locator("#about")).toHaveCSS("background-color", "rgb(231, 224, 213)");
   await expect(page.locator("#about")).not.toContainText(/desk|workspace/i);
   await expectFacts(page);

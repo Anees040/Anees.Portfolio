@@ -2,7 +2,11 @@
 
 ## 2027-01-01 — Repository cleanup
 
-Removed nine superseded Phase 1–3 audit/review/handoff Markdown files, five unused Next.js starter SVGs, and three unlinked role-specific CV copies. Kept the active portfolio code, Ask Anees knowledge Markdown, current delivery/design/source records, source artwork, and the main CV used by the current resume action. Git history was not rewritten, so earlier commits still contain the removed files. `npm run lint`, `npm run typecheck`, `npm run build`, and `git diff --check` pass. The browser suite was not rerun because no application code or referenced assets changed.
+Removed nine superseded Phase 1–3 audit/review/handoff Markdown files, five unused Next.js starter SVGs, and three unlinked role-specific CV copies. Kept the active portfolio code, Ask Anees knowledge Markdown, current delivery/design/source records, source artwork, and the main CV used by the current resume action. In a follow-up, the owner requested removal of both copies of the approved but non-rendered `anees-working-illustration.png`; the root `photo.png` remains preserved. Its dormant registration and image-specific assertion were removed while the regression ensuring About has no image remains. Git history was not rewritten, so earlier commits still contain the removed files. `npm run lint`, `npm run typecheck`, `npm run build`, and `git diff --check` passed for the initial cleanup. Targeted follow-up checks are recorded below.
+
+### 2027-01-01 follow-up — About artwork removal
+
+The current portrait-refinement test showed About renders no image, and a repository-wide symbol search found no consumers of `aboutCharacterAssets`. Removed the redundant root and public copies plus that unused registration and its image-byte assertion. Kept the original photo and its shipping-byte regression. The About no-image regression remains; the current site composition is unchanged. Lint, typecheck, production build and `git diff --check` pass. The initial focused portrait-refinement run reported 1/20 passing; the remaining failures were stale expectations for direct image `src` values, removed `.image-atomizer` markup and a legacy About background color. After separating the no-image regression from the stale surface-color assertion, the two directly relevant browser checks (shipping-photo bytes and About image absence) pass 2/2. Do not treat the full legacy file as a passing suite.
 
 ## 2026-12-27 — Portfolio redesign: one engineering story (Phase 1–3)
 

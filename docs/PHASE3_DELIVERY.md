@@ -1,5 +1,9 @@
 # Muhammad Anees — Phase 3 / 3R delivery
 
+## Owner-directed artwork cleanup — 1 January 2027
+
+The owner requested removal of the previously approved 1402×1122 working illustration. Its root upload, public copy, and unused `aboutCharacterAssets` registration are removed. About already rendered no illustration; its no-image regression remains, while the image-specific byte assertion was removed. The root photograph and live Hero asset are unchanged. Dated implementation descriptions below record the earlier artwork state.
+
 ## Visual upgrade delivery — 27 December 2026
 
 **Implemented and verified; owner review pending.** Later same-day work supersedes the static path strip and flat work previews described in the redesign section below. Nothing was committed, pushed, deployed or published; Ask Anees internals, the Hero, case studies, project content and Concurrency Lab are untouched.
