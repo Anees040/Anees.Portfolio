@@ -18,7 +18,7 @@ Read `PRODUCT.md`, `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATUS.md`, and `docs/
 - The owner explicitly authorized the complete Phase 3 immersive redesign on 2026-11-16. The current scope includes the particle portrait, deeper workshop, four evidence-based case studies, engineering workbook, Build Trail, Concurrency Lab and expanded profile. Stop after Phase 3 verification and report; later phases require explicit approval.
 - Do not deploy, publish or build the AI service. Detailed case studies are now authorized, but every factual statement needs owner-approved context or source evidence. Character generation remains excluded; the private reference photograph must not be published.
 - Never delete existing user files without permission. The initial files are preserved in the local, ignored `docs/workspace-snapshot/phase-1-start/` directory.
-- Do not import the pre-existing `components/Aurora.tsx`, `components/ui/button.tsx`, old utility styling, or starter SVG assets into the new portfolio. They remain preserved but unused.
+- Do not reintroduce the pre-existing starter components, old utility styling, or starter SVG assets into the portfolio. Unused local starter components remain ignored; the unreferenced public starter SVGs were removed during repository cleanup.
 
 ### Stack and structure
 
@@ -69,7 +69,7 @@ Read `PRODUCT.md`, `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATUS.md`, and `docs/
 
 - Workspace notes use native nonmodal HTML popovers; preserve Escape, focus restoration, no-JS behavior and touch labels. Lamp state is a native checkbox, not a decorative-only toggle.
 - Register owner-supplied aligned character frames in `lib/character-assets.ts`; use `public/images/character/README.md` for export guidance. No invented facial state or automatic rig.
-- Current Phase 2 motion/component guidance is in `docs/DESIGN_SYSTEM.md`; root `DESIGN.md` and `.impeccable/design.json` preserve the Phase 1 extraction. Consult `docs/PHASE2_REVIEW.md` before claiming browser or device coverage.
+- Current Phase 2 motion/component guidance is in `docs/DESIGN_SYSTEM.md`; root `DESIGN.md` and `.impeccable/design.json` preserve the Phase 1 extraction. Consult `docs/PHASE2_DELIVERY.md` and `docs/PHASE3_DELIVERY.md` before claiming browser or device coverage.
 - The bounded `ProjectJourney` defaults to stacked server content. Desktop pinning requires sufficient physical and text-relative space. Preserve native page scrolling, project links, keyboard focus and live reduced-motion fallback; never intercept wheel/touch scrolling.
 - CSS times may use `s` or `ms`; legacy unitless values mean milliseconds. Reveal cleanup must run after Motion's queued render. Cancel interrupted reveals without retaining their mid-animation styles.
 - Current completion verification and asset/device limits are in `docs/PHASE2_DELIVERY.md`; earlier reviews remain historical.
@@ -77,7 +77,7 @@ Read `PRODUCT.md`, `docs/DESIGN_SYSTEM.md`, `docs/PROJECT_STATUS.md`, and `docs/
 ### Phase 3 integration guidance
 
 - Typed project narratives live in `lib/case-studies.ts`; the four `/work/[slug]` routes render server content. SportLynk's technology stack is owner-confirmed for public use, but its diagrams and feature completion remain conceptual unless separately evidenced.
-- Profile and date-optional journey data live in `lib/profile-content.ts`. No approved public photograph, resume or LinkedIn URL is registered. Missing owner input belongs in `docs/PERSONAL_CONTENT_NEEDED.md`, not visible filler.
+- Profile and date-optional journey data live in `lib/profile-content.ts`. The public photograph and resume are registered; LinkedIn and other missing owner input belong in `docs/PERSONAL_CONTENT_NEEDED.md`, not visible filler.
 - The original portrait engine lives in `lib/particle-engine.ts`, with optional worker rendering in `lib/particle-worker.ts` and the lifecycle adapter in `components/portfolio/image-atomizer.tsx`. Preserve static image, low-core, touch, reduced-motion, worker-failure and hidden/offscreen fallbacks.
 - Native engineering/architecture disclosures and screenshot popovers work without JavaScript. The Concurrency Lab is a simplified local educational demonstration, not SportLynk's backend; its static reading alternative must remain.
 - Next.js Cache Components disables `dynamicParams`. The narrow `proxy.ts` handles unknown case-study slugs before streaming so they return HTTP 404. Do not disable Cache Components just to replace this guard.

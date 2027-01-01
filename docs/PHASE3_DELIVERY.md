@@ -217,7 +217,7 @@ Hero/portrait implementation, case-study/project/profile data, project pages, to
 
 ## Historical finalization — 18 November 2026
 
-The owner's finalization assignment replaces the four experiences described in the historical delivery below. Current implementation and exit gate: [PHASE3_FINALIZATION.md](PHASE3_FINALIZATION.md). Current rendered evidence: [finalization review gallery](../.qa/phase3-finalization/review.html). The older review's independent verdict does not apply to these subsequent changes.
+The owner's finalization assignment replaced the four experiences described in the historical delivery below. Current implementation and exit gate: [PROJECT_STATUS.md](PROJECT_STATUS.md). Current rendered evidence: [finalization review gallery](../.qa/phase3-finalization/review.html). The separate historical finalization report was removed during repository cleanup; its command summary remains in `BUILD_LOG.md`.
 
 The portrait now separates canvas visibility from simulation equilibrium, supports native-scroll-safe touch gestures and performs verified target reassembly. Follow the Thread is a bounded, reversible scroll-linked engineering archive with direct chapter anchors and complete inline fallbacks. The mounted cartoon desk is replaced by a professional Digital Atelier with four projects and three meaningful native-control views; old files/art are preserved. The contact finale provides visible email, actual clipboard feedback, verified GitHub and natural back-to-top navigation. Case studies, Selected Work, Workbook, Concurrency Lab, profile, evidence, navigation and metadata remain intact.
 
@@ -231,7 +231,7 @@ Implemented 16–17 November 2026; final verification on 17 November (Asia/Karac
 
 **The Phase 3 experience is implemented and production-verified within the available approved content and artwork.** The homepage is a longer atelier narrative with a signature particle portrait, functional workbench, individual project compositions, evidence-linked engineering, reversible learning trail, one reservation experiment, fuller profile/evidence and deliberate contact conclusion. Four case-study routes are functional. SportLynk's technical story remains explicitly conceptual until its private implementation evidence is approved. Missing personal history and a public photograph are not fabricated.
 
-Current local review: [screenshots and recording gallery](../.qa/phase3-finish/review.html). Content inputs: [PERSONAL_CONTENT_NEEDED.md](PERSONAL_CONTENT_NEEDED.md). Starting-state audit: [PHASE3_CURRENT_AUDIT.md](PHASE3_CURRENT_AUDIT.md). Historical Phase 2 reports remain preserved.
+Current local review: [screenshots and recording gallery](../.qa/phase3-finish/review.html). Content inputs: [PERSONAL_CONTENT_NEEDED.md](PERSONAL_CONTENT_NEEDED.md). The separate starting-state audit and historical review reports were removed during repository cleanup; their final implementation and coverage summaries remain in this delivery and `BUILD_LOG.md`.
 
 ## Experience and interactions
 
@@ -334,7 +334,7 @@ The incoming run's notebook failure/hung Windows preview teardown is in the audi
 
 Latest continuation detector result: `[]` in `.qa/phase3-finish/detector-final.json`; the earlier advisory-only result above is historical. Artifact integrity check passes: 71 gallery destinations, 50 decodable linked PNGs, no missing files or captured page errors, matching WebM byte count and successful decoded playback. Report: `.qa/phase3-finish/handoff-verification.json`. This scan supplements actual visual inspection, not replaces it.
 
-The earlier review requested concept-led SportLynk labels, documentation, narrow contact and removal of a redundant case-exit eyebrow; those fixes remain. The previously pending handoff is now closed: a fresh read-only finish reviewer opened twelve current captures and representative source, returning **ship**, with no material application/content fixes. Its bounded verdict and unreviewed areas are recorded in [PHASE3_DESIGN_REVIEW.md](PHASE3_DESIGN_REVIEW.md). Runtime evidence is supplied to the reviewer, not claimed as independently rerun. The builder corrected two clipped lab captures to settled full-widget 1440×1400 views; no application source change was required for that capture correction.
+The earlier review requested concept-led SportLynk labels, documentation, narrow contact and removal of a redundant case-exit eyebrow; those fixes remain. A historical read-only finish review returned **ship** for its bounded scope; its separate report was removed during repository cleanup. Runtime evidence was supplied to that reviewer, not independently rerun. The builder corrected two clipped lab captures to settled full-widget 1440×1400 views; no application source change was required for that capture correction.
 
 ## Review artifacts
 

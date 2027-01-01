@@ -124,7 +124,7 @@ tests/phase2.spec.ts
 tests/portfolio.spec.ts
 ```
 
-Documentation: `AGENTS.md`, `PRODUCT.md`, `README.md`, `docs/DESIGN_SYSTEM.md`, `docs/BUILD_LOG.md`, `docs/PROJECT_STATUS.md`, `docs/CONTENT_SOURCES.md`, `docs/PHASE2_COMPLETION_AUDIT.md`, this new `docs/PHASE2_DELIVERY.md`, and `public/images/character/README.md`.
+Documentation: `AGENTS.md`, `PRODUCT.md`, `README.md`, `docs/DESIGN_SYSTEM.md`, `docs/BUILD_LOG.md`, `docs/PROJECT_STATUS.md`, `docs/CONTENT_SOURCES.md`, this delivery, and `public/images/character/README.md`. The separate completion audit was later removed as a historical report; the final delivery record remains here.
 
 Local review scripts/artifacts live under `.qa/phase2-finish/`; browser-suite captures are under `.impeccable/review/phase-2/`. The recoverable incoming tree is saved at `docs/workspace-snapshot/phase-2-resume-20261114-104705/`, including its base commit and working-tree status. Existing unrelated starter files, configuration, skill files and owner artwork originals were preserved. No commit, reset, deployment or publication was performed.
 

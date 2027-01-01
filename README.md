@@ -67,11 +67,8 @@ Browser checks use installed Google Chrome and the production build on port 3100
 - `docs/CONTENT_SOURCES.md`: factual sources and asset provenance.
 - `docs/BUILD_LOG.md`: implementation and verification record.
 - `docs/PROJECT_STATUS.md`: phase gates and limitations.
-- `docs/PHASE1_REVIEW.md`: historical foundation report.
-- `docs/PHASE2_REVIEW.md`: historical initial implementation review.
 - `docs/PHASE2_DELIVERY.md`: historical Phase 2 report.
 - `docs/PHASE3_DELIVERY.md`: current verification and coverage limits, with earlier delivery evidence retained as history.
-- `docs/PHASE3_FINALIZATION.md`: historical four-experience finalization; not visual approval of the subsequent redesign.
 - `docs/PERSONAL_CONTENT_NEEDED.md`: owner inputs/placement.
 - `docs/THIRD_PARTY_NOTICES.md`: licensing research/non-reuse.
 - `lib/character-assets.ts` and `public/images/character/README.md`: owner-supplied artwork contract.
@@ -79,6 +76,6 @@ Browser checks use installed Google Chrome and the production build on port 3100
 
 Current closeout and implementation results are recorded in `docs/BUILD_LOG.md`, `docs/PROJECT_STATUS.md` and `docs/PHASE3_DELIVERY.md`. The retained suites cover all nine widths, all five routes, doubled root text, native controls, hash/history navigation, reduced motion, touch emulation and no-JS content. Existing captures and review verdicts are historical, not approval of the new About/Work composition. Chrome emulation is not physical-device or screen-reader certification. No visual captures are generated for this assignment.
 
-SportLynk is private/in development; its case explains approved product direction without invented stack, screens or backend completion. Other studies use genuine repositories/screenshots. Public photo/resume/LinkedIn and detailed dated history are not registered; clean optional fields are ready. Independent facial/typing/walking needs aligned artwork. No AI backend, copied reference code or publication.
+SportLynk is private/in development; its case explains approved product direction without invented stack, screens or backend completion. Other studies use genuine repositories/screenshots. The public photograph and resume are registered; LinkedIn and detailed dated history remain optional owner inputs. Independent facial/typing/walking needs aligned artwork. No AI backend, copied reference code or publication.
 
-Existing unused starter components/assets remain preserved. The initial versions of changed files are saved locally in the ignored `docs/workspace-snapshot/phase-1-start/` directory.
+Unused starter components remain preserved locally; unreferenced Next.js starter SVGs and unlinked role-specific CV copies were removed from the current tree. The original source artwork and initial workspace snapshot remain preserved in the ignored `docs/workspace-snapshot/phase-1-start/` directory.

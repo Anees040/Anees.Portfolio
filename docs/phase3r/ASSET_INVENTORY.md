@@ -80,19 +80,21 @@ Their provenance is in `docs/CONTENT_SOURCES.md`, `.qa/phase3-research/asset-man
 
 ## Logos, vectors, backgrounds and frames
 
+Cleanup note — 2027-01-01: the five unreferenced Next.js starter SVGs below were removed from the current tree. Their measurements describe the historical inventory, not shipped assets.
+
 | Asset | Format/dimensions | Alpha / purpose / disposition |
 | --- | --- | --- |
 | `public/brand/monogram.svg` | SVG 64×64, ratio 1 | Rendered 2.25% clear + 2.25% partial; original MA mark with filled surface. Reuse approved mark; component `monogram.tsx` supplies native vector paths |
-| `public/file.svg` | SVG 16×16, ratio 1 | 39.06% clear + 37.11% partial; preserved starter, do not use |
-| `public/globe.svg` | SVG 16×16, ratio 1 | 23.44% clear + 67.19% partial; preserved starter, do not use |
-| `public/next.svg` | SVG 394×80, ratio 4.925 | 64.18% clear + 5.63% partial; preserved starter, do not use |
-| `public/vercel.svg` | SVG 1155×1000, ratio 1.155 | 49.88% clear + 0.26% partial; preserved starter, do not use |
-| `public/window.svg` | SVG 16×16, ratio 1 | 54.69% clear + 27.34% partial; preserved starter, do not use |
+| `public/file.svg` | SVG 16×16, ratio 1 | Historical scan: 39.06% clear + 37.11% partial; unused starter, removed 2027-01-01 |
+| `public/globe.svg` | SVG 16×16, ratio 1 | Historical scan: 23.44% clear + 67.19% partial; unused starter, removed 2027-01-01 |
+| `public/next.svg` | SVG 394×80, ratio 4.925 | Historical scan: 64.18% clear + 5.63% partial; unused starter, removed 2027-01-01 |
+| `public/vercel.svg` | SVG 1155×1000, ratio 1.155 | Historical scan: 49.88% clear + 0.26% partial; unused starter, removed 2027-01-01 |
+| `public/window.svg` | SVG 16×16, ratio 1 | Historical scan: 54.69% clear + 27.34% partial; unused starter, removed 2027-01-01 |
 | Repo-native vectors | Inline SVG/CSS in character-fallback, character-scene, atelier-study, project-artifact, trail-artifact and architecture-explorer | Original court, route, technical diagrams and geometric studio studies; no external bitmap dimensions. Suitable for independently transformed layers/path reveal, not rigged character art |
 | Background bitmap set | None registered in public | Construct approved-color geometric planes in code; do not invent stock studio photos |
 | Animation frames/sprite sheets | **None ready for production** | No current public raster atlas with frame metadata, no registered blinking/typing/jumping/walking sequence; sheet is a static composition |
 
-This covers all **23 raster/SVG public assets** in the current metadata scan: 17 rasters including the two approved source originals and 15 shipping images, plus six SVGs. Contact-sheet order follows machine metadata. Existing ignored screenshot evidence is QA imagery, not new portfolio artwork; old workspace-snapshot files remain preserved and are not a reuse pool.
+This historical scan covered **23 raster/SVG public assets** at audit time: 17 rasters including the two approved source originals and 15 shipping images, plus six SVGs. The five unused starter SVGs were subsequently removed. Contact-sheet order follows machine metadata. Existing ignored screenshot evidence is QA imagery, not new portfolio artwork; old workspace-snapshot files remain preserved and are not a reuse pool.
 
 ## Exact additional artwork requests
 
