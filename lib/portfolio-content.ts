@@ -31,7 +31,7 @@ export const navigation = [
 export const workspaceNotes = {
   laptop: {
     title: "On the workbench: SportLynk",
-    body: "My flagship Final Year Project: a sports venue booking and competitive matchmaking platform. Currently in development, with a private repository. Open the study to explore the product direction.",
+    body: "My flagship Final Year Project: a sports venue booking and competitive matchmaking platform. Completed with my team and kept in a private repository. Open the study to explore the product.",
     link: "Explore the project", href: "/work/sportlynk",
   },
   notebook: {

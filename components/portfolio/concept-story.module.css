@@ -412,6 +412,12 @@
   border-radius: 50%;
   transform: translate(-50%, -50%);
   box-shadow: 0 8px 20px #0009;
+  pointer-events: auto;
+  cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
 }
 
 .aboutOrbitTwo .aboutOrbitIcon {
@@ -445,6 +451,40 @@
   background: currentColor;
   -webkit-mask: var(--tool-mark) center / contain no-repeat;
   mask: var(--tool-mark) center / contain no-repeat;
+  transition: transform 180ms var(--ease-out);
+}
+
+.aboutOrbitIcon::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.aboutOrbitIcon:focus-visible {
+  outline: 2px solid #dcb89f;
+  outline-offset: 4px;
+}
+
+.aboutOrbits:focus-within .aboutOrbit,
+.aboutOrbits:focus-within .aboutOrbitIcon {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aboutVisual:hover .aboutOrbit,
+  .aboutVisual:hover .aboutOrbitIcon {
+    animation-play-state: paused;
+  }
+
+  .aboutOrbitIcon:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 10px 26px #000b, 0 0 0 3px #dcb89f44;
+  }
+
+  .aboutOrbitIcon:hover .aboutOrbitGlyph {
+    transform: scale(1.12);
+  }
 }
 
 @keyframes aboutOrbitSpin {
@@ -638,11 +678,9 @@
 
 .heroToolGlyph {
   display: block;
-  inline-size: 54%;
-  block-size: 54%;
-  background: currentColor;
-  -webkit-mask: var(--tool-mark) center / contain no-repeat;
-  mask: var(--tool-mark) center / contain no-repeat;
+  inline-size: 60%;
+  block-size: 60%;
+  background: var(--tool-mark) center / contain no-repeat;
 }
 
 .heroTool:nth-child(3n) {
@@ -989,8 +1027,8 @@
 
 .eduverseFace {
   display: block;
-  object-fit: cover;
-  object-position: top center;
+  object-fit: contain;
+  object-position: center;
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
@@ -1028,10 +1066,14 @@
 
 .sportlynkShots {
   position: absolute;
-  inset: 0;
+  inset: auto;
+  left: var(--sport-stage-left, 0px);
+  top: var(--sport-stage-top, 0px);
+  inline-size: var(--sport-stage-w, 100%);
+  block-size: var(--sport-stage-h, 100%);
   z-index: 2;
   pointer-events: none;
-  transform-origin: 69% 52%;
+  transform-origin: 50% 52%;
   transform-style: preserve-3d;
 }
 
@@ -1041,9 +1083,10 @@
 }
 
 .sportlynkShot {
+  --sport-shift: var(--sport-dash-shift, 0px);
   position: absolute;
-  left: 69%;
-  top: 52%;
+  left: 50%;
+  top: 50%;
   box-sizing: border-box;
   appearance: none;
   margin: 0;
@@ -1054,10 +1097,15 @@
   cursor: pointer;
   touch-action: manipulation;
   pointer-events: auto;
-  translate: -50% -50%;
+  translate: 0 0;
   transform-style: preserve-3d;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transition:
+    transform 560ms var(--ease-out),
+    opacity 420ms var(--ease-out),
+    filter 420ms var(--ease-out),
+    box-shadow 360ms var(--ease-out);
 }
 
 .sportlynkShot:focus-visible {
@@ -1078,7 +1126,9 @@
 }
 
 .sportlynkShot[data-shot-format="portrait"] {
-  width: min(15vw, 190px);
+  --sport-shift: var(--sport-phone-shift, 0px);
+  width: var(--sport-phone-w, min(15vw, 190px));
+  height: var(--sport-phone-h, auto);
   aspect-ratio: 702 / 1600;
   border: 5px solid #0d0c0b;
   border-radius: 24px;
@@ -1087,7 +1137,7 @@
 }
 
 .sportlynkShot[data-shot-format="landscape"] {
-  width: min(36vw, 540px);
+  width: var(--sport-dash-w, min(36vw, 540px));
   aspect-ratio: 1600 / 833;
   border: 1px solid #dcb89f66;
   border-radius: 14px;
@@ -1118,18 +1168,31 @@
 }
 
 .sportlynkShot[data-slot="center"] {
-  transform: translate3d(0, -4%, -90px) rotateY(-5deg);
-  z-index: 1;
+  transform: translate3d(-50%, calc(-50% - 2%), 30px) rotateY(-4deg) scale(calc(1 + 0.028 * var(--sport-focus, 0)));
+  z-index: 5;
+  opacity: var(--sport-reveal, 1);
+  filter: none;
 }
 
 .sportlynkShot[data-slot="left"] {
-  transform: translate3d(-104%, 16%, 70px) rotateY(15deg) scale(0.95);
+  transform: translate3d(calc(-50% - var(--sport-shift)), calc(-50% + 2%), -30px) rotateY(12deg) rotateZ(-1.5deg) scale(calc(0.92 - 0.02 * var(--sport-focus, 0)));
   z-index: 3;
+  opacity: calc(0.88 * var(--sport-reveal, 1));
+  filter: saturate(0.94) brightness(0.93);
 }
 
 .sportlynkShot[data-slot="right"] {
-  transform: translate3d(104%, 14%, 50px) rotateY(-15deg) scale(0.95);
+  transform: translate3d(calc(-50% + var(--sport-shift)), calc(-50% + 2%), -20px) rotateY(-12deg) rotateZ(1.5deg) scale(calc(0.92 - 0.02 * var(--sport-focus, 0)));
   z-index: 4;
+  opacity: calc(0.88 * var(--sport-reveal, 1));
+  filter: saturate(0.94) brightness(0.93);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sportlynkShot[data-selected="false"]:hover {
+    opacity: var(--sport-reveal, 1);
+    filter: saturate(1) brightness(1.02);
+  }
 }
 
 .morePager {
@@ -1798,16 +1861,13 @@
   box-shadow: 0 0 0 4px #0a66c233, 0 10px 22px #0008;
 }
 
-.heroTool[data-brand="github"] {
-  border-color: #ede7db99;
-  background: #1f2328;
-  color: #f5f5f5;
-}
-
-.heroTool[data-brand="linkedin"] {
-  border-color: #8ec0f0;
-  background: #0a66c2;
-  color: #ffffff;
+.heroTool[data-brand="github"],
+.heroTool[data-brand="nextjs"],
+.heroTool[data-brand="socketio"] {
+  border-color: #dcb89f80;
+  background: #f4f0e8e8;
+  color: #181616;
+  box-shadow: 0 8px 20px #0007, inset 0 0 0 1px #ffffff99;
 }
 
 .contactSocials {
@@ -1936,26 +1996,45 @@
 
 .contactEnvelope > div {
   position: absolute;
-  inset: 0;
   border-radius: 10px;
 }
 
+.contactBack,
+.contactFront,
+.contactFlap {
+  inset: 0;
+}
+
 .contactBack {
+  z-index: 0;
   background: #7c3d29;
 }
 
 .contactLetter {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
   z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 18px;
+  block-size: auto;
+  padding: 16px 18px;
+  border-radius: 10px;
   background: #ede7db;
   color: #26221f;
   text-align: center;
   font-size: clamp(12px, 1.2vw, 16px);
+  pointer-events: none;
+  transition: box-shadow 200ms var(--ease-out);
+}
+
+.contactLetter[data-open="true"] {
+  pointer-events: auto;
+  box-shadow: 0 18px 40px #0008;
 }
 
 .contactLetter b {
@@ -2048,8 +2127,8 @@
   }
 
   .heroTool {
-    inline-size: clamp(25px, 6.4vw, 31px);
-    block-size: clamp(25px, 6.4vw, 31px);
+    inline-size: clamp(23px, 6.2vw, 31px);
+    block-size: clamp(23px, 6.2vw, 31px);
   }
 
   .aboutCopy h2 {
@@ -2180,8 +2259,10 @@
     top: var(--sport-dash-top, 60%);
     width: var(--sport-dash-w, 86vw);
     border-radius: 12px;
-    transform: translate3d(-50%, 0, -40px);
+    transform: translate3d(-50%, 0, -80px) scale(calc(1 - 0.025 * var(--sport-focus, 0)));
     z-index: 1;
+    opacity: calc(0.86 * var(--sport-reveal, 1));
+    filter: saturate(0.94) brightness(0.92);
   }
 
   .sportlynkShot[data-shot-format="landscape"]::before {
@@ -2198,6 +2279,13 @@
     height: calc(100% - 10px) !important;
   }
 
+  .sportlynkShot[data-shot-format="landscape"][data-selected="true"] {
+    transform: translate3d(-50%, 0, 40px) scale(calc(1 + 0.03 * var(--sport-focus, 0)));
+    z-index: 5;
+    opacity: var(--sport-reveal, 1);
+    filter: none;
+  }
+
   .sportlynkShot[data-shot-format="portrait"] {
     top: var(--sport-phone-top, 68%);
     width: var(--sport-phone-w, 42vw);
@@ -2206,29 +2294,25 @@
     border-radius: 18px;
   }
 
-  .sportlynkShot[data-shot-format="landscape"] {
-    transform: translate3d(-50%, 0, -80px);
-    z-index: 1;
-  }
-
-  .sportlynkShot[data-shot-format="landscape"][data-selected="true"] {
-    transform: translate3d(-50%, 0, 40px);
-    z-index: 5;
-  }
-
   .sportlynkShot[data-shot-format="portrait"][data-slot="left"] {
-    transform: translate3d(-106%, 0, 10px) rotateY(9deg);
+    transform: translate3d(calc(-50% - var(--sport-phone-shift, 0px)), 0, 10px) rotateY(9deg) rotateZ(-1.5deg) scale(calc(0.94 - 0.02 * var(--sport-focus, 0)));
     z-index: 3;
+    opacity: calc(0.88 * var(--sport-reveal, 1));
+    filter: saturate(0.94) brightness(0.93);
   }
 
   .sportlynkShot[data-shot-format="portrait"][data-slot="right"] {
-    transform: translate3d(6%, 0, 0px) rotateY(-9deg);
+    transform: translate3d(calc(-50% + var(--sport-phone-shift, 0px)), 0, 0px) rotateY(-9deg) rotateZ(1.5deg) scale(calc(0.94 - 0.02 * var(--sport-focus, 0)));
     z-index: 4;
+    opacity: calc(0.88 * var(--sport-reveal, 1));
+    filter: saturate(0.94) brightness(0.93);
   }
 
   .sportlynkShot[data-shot-format="portrait"][data-slot="center"] {
-    transform: translate3d(-50%, 0, 40px);
+    transform: translate3d(-50%, 0, 40px) scale(calc(1 + 0.03 * var(--sport-focus, 0)));
     z-index: 5;
+    opacity: var(--sport-reveal, 1);
+    filter: none;
   }
 
   .moreCopy {
@@ -3070,26 +3154,6 @@
     padding: 5px 9px;
     font-size: 10.5px;
   }
-
-  .sportlynkShot[data-shot-format="portrait"] {
-    width: min(11vw, 110px);
-  }
-
-  .sportlynkShot[data-shot-format="landscape"] {
-    width: min(30vw, 360px);
-  }
-
-  .sportlynkShot[data-slot="center"] {
-    transform: translate3d(0, -6%, -70px) rotateY(-5deg);
-  }
-
-  .sportlynkShot[data-slot="left"] {
-    transform: translate3d(-92%, 10%, 60px) rotateY(15deg) scale(0.95);
-  }
-
-  .sportlynkShot[data-slot="right"] {
-    transform: translate3d(92%, 8%, 40px) rotateY(-15deg) scale(0.95);
-  }
 }
 
 @media (orientation: landscape) and (max-height: 420px) {
@@ -3406,7 +3470,11 @@
   .fitGithub,
   .heroResume,
   .heroSocial,
+  .aboutOrbitIcon,
+  .aboutOrbitGlyph,
   .contactLinks .contactSocial,
+  .contactLetter,
+  .sportlynkShot,
   .roleTab {
     transition: none;
   }
@@ -3416,6 +3484,7 @@
   }
 
   .heroSocial:hover,
+  .aboutOrbitIcon:hover .aboutOrbitGlyph,
   .contactLinks .contactSocial:hover,
   .heroResume:active {
     transform: none;

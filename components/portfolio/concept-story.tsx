@@ -92,20 +92,32 @@ const LEGACY_ANCHORS = [
   { id: "certificates", at: PROOF_START },
 ] as const;
 
+// Three inclined orbital planes around the portrait. Each plane has its own
+// inclination, roll, phase offset, speed and direction. `tallRoll` is used on
+// tall viewports where the safe orbit area is deeper than it is wide.
 const HERO_ORBITS = [
-  { rx: 0.74, ry: 0.62, rotation: -0.16, speed: 0.115, direction: 1 },
-  { rx: 0.82, ry: 0.68, rotation: 0.05, speed: 0.09, direction: -1 },
-  { rx: 0.9, ry: 0.76, rotation: 0.22, speed: 0.072, direction: 1 },
+  { tilt: 0.06, roll: 0.0423, tallRoll: 3.1858, speed: 0.101, direction: 1, spread: 0, phase0: 5.0149 },
+  { tilt: 0.6266, roll: -2.9887, tallRoll: 2.2367, speed: 0.0806, direction: -1, spread: 0.546, phase0: 0.1029 },
+  { tilt: 0.8545, roll: -0.2647, tallRoll: 1.35, speed: 0.0539, direction: 1, spread: 1, phase0: 1.6252 },
 ] as const;
+const HERO_TOOL_COUNTS = [5, 4, 6] as const;
 
 const HERO_TOOLS = [
-  { name: "Flutter", icon: "/brand/flutter.svg", orbit: 2, phase: 0.4, brand: null },
-  { name: "Dart", icon: "/brand/dart.svg", orbit: 1, phase: 0.9, brand: null },
-  { name: "Node.js", icon: "/brand/nodejs.svg", orbit: 0, phase: 0.2, brand: null },
-  { name: "PostgreSQL", icon: "/brand/postgresql.svg", orbit: 2, phase: 3.5, brand: null },
-  { name: "Firebase", icon: "/brand/firebase.svg", orbit: 1, phase: 3.9, brand: null },
-  { name: "GitHub", icon: "/brand/github.svg", orbit: 0, phase: 2.5, brand: "github" },
-  { name: "LinkedIn", icon: "/brand/linkedin-glyph.svg", orbit: 0, phase: 4.8, brand: "linkedin" },
+  { name: "Node.js", icon: "/brand/nodejs.svg", orbit: 0, slot: 0, brand: "nodejs" },
+  { name: "React", icon: "/brand/react.svg", orbit: 0, slot: 1, brand: "react" },
+  { name: "SQLite", icon: "/brand/sqlite.svg", orbit: 0, slot: 2, brand: "sqlite" },
+  { name: "GitHub", icon: "/brand/github.svg", orbit: 0, slot: 3, brand: "github" },
+  { name: "JavaScript", icon: "/brand/javascript.svg", orbit: 0, slot: 4, brand: "javascript" },
+  { name: "Firebase", icon: "/brand/firebase.svg", orbit: 1, slot: 0, brand: "firebase" },
+  { name: "FastAPI", icon: "/brand/fastapi.svg", orbit: 1, slot: 1, brand: "fastapi" },
+  { name: "TypeScript", icon: "/brand/typescript.svg", orbit: 1, slot: 2, brand: "typescript" },
+  { name: "Next.js", icon: "/brand/nextjs.svg", orbit: 1, slot: 3, brand: "nextjs" },
+  { name: "PostgreSQL", icon: "/brand/postgresql.svg", orbit: 2, slot: 0, brand: "postgresql" },
+  { name: "Python", icon: "/brand/python.svg", orbit: 2, slot: 1, brand: "python" },
+  { name: "Dart", icon: "/brand/dart.svg", orbit: 2, slot: 2, brand: "dart" },
+  { name: "Supabase", icon: "/brand/supabase.svg", orbit: 2, slot: 3, brand: "supabase" },
+  { name: "Flutter", icon: "/brand/flutter.svg", orbit: 2, slot: 4, brand: "flutter" },
+  { name: "Socket.IO", icon: "/brand/socketio.svg", orbit: 2, slot: 5, brand: "socketio" },
 ] as const;
 
 const SPORTLYNK_PROJECT = flagshipProjects.find(project => project.slug === "sportlynk");
@@ -190,7 +202,7 @@ const JOURNEY_MILESTONES: ReadonlyArray<{
   },
   {
     title: "SportLynk",
-    label: "Final-year team project · In development",
+    label: "Final-year team project · Completed",
     category: "project",
     icon: "goal",
   },
@@ -334,10 +346,10 @@ const EDUVERSE_ROLES = [
       alt: "EduVerse admin analytics screen with platform revenue and content insights.",
     },
     back: {
-      src: "/projects/stories/eduverse-users.jpg",
-      width: 388,
-      height: 861,
-      alt: "EduVerse admin user management screen listing students and teachers.",
+      src: "/projects/stories/eduverse-admin-courses.webp",
+      width: 387,
+      height: 864,
+      alt: "EduVerse admin course management screen with published and draft course counts, filters and course cards.",
     },
   },
 ] as const;
@@ -348,11 +360,86 @@ const EDUVERSE_ALL_SCREENS = [
   { ...EDUVERSE_ROLES[1].front, caption: "Teacher · Home" },
   { ...EDUVERSE_ROLES[1].back, caption: "Teacher · Revenue" },
   { ...EDUVERSE_ROLES[2].front, caption: "Admin · Analytics" },
-  { ...EDUVERSE_ROLES[2].back, caption: "Admin · Users" },
+  { ...EDUVERSE_ROLES[2].back, caption: "Admin · Courses" },
+  {
+    src: "/projects/eduverse-home.png",
+    width: 390,
+    height: 865,
+    alt: "EduVerse student dashboard with streak, XP level, enrolled courses and recommendations.",
+    caption: "Student · Home",
+  },
+  {
+    src: "/projects/stories/eduverse-student-courses.webp",
+    width: 387,
+    height: 866,
+    alt: "EduVerse student course library with Continue and Completed states, progress bars and course cards.",
+    caption: "Student · My courses",
+  },
+  {
+    src: "/projects/stories/eduverse-teacher-courses.webp",
+    width: 385,
+    height: 866,
+    alt: "EduVerse teacher course management cards showing published courses, pricing and student counts.",
+    caption: "Teacher · My courses",
+  },
+  {
+    src: "/projects/stories/eduverse-teacher-insights.webp",
+    width: 386,
+    height: 865,
+    alt: "EduVerse teacher insights dashboard with active students, watch time, completion and course performance.",
+    caption: "Teacher · Insights",
+  },
+  {
+    src: "/projects/stories/eduverse-admin-settings.webp",
+    width: 384,
+    height: 866,
+    alt: "EduVerse admin platform settings with maintenance mode, registration, verification and course controls.",
+    caption: "Admin · Settings",
+  },
 ] as const;
 
-const FITPILOT_VIEWER = FITPILOT_SCREENS.map(screen => ({ ...screen, caption: screen.label }));
-const SUKOON_VIEWER = SUKOON_SCREENS.map(screen => ({ ...screen, caption: screen.label }));
+const FITPILOT_VIEWER = [
+  ...FITPILOT_SCREENS.map(screen => ({ ...screen, caption: screen.label })),
+  {
+    src: "/projects/stories/fitpilot-progress.webp",
+    width: 600,
+    height: 1367,
+    alt: "FitPilot Progress screen showing a 1-day streak, logging heatmap and date range selector.",
+    caption: "Progress",
+  },
+  {
+    src: "/projects/stories/fitpilot-workout-hub.webp",
+    width: 600,
+    height: 1367,
+    alt: "FitPilot Workout Hub with exercise search, machine scanner, training programs and muscle-group categories.",
+    caption: "Workout hub",
+  },
+  {
+    src: "/projects/stories/fitpilot-coach.webp",
+    width: 600,
+    height: 1367,
+    alt: "FitPilot AI Coach conversation answering a question about burning 300 calories.",
+    caption: "AI coach",
+  },
+] as const;
+
+const SUKOON_VIEWER = [
+  ...SUKOON_SCREENS.map(screen => ({ ...screen, caption: screen.label })),
+  {
+    src: "/projects/stories/sukoon-settings-2.webp",
+    width: 600,
+    height: 1368,
+    alt: "Sukoon prayer times settings with calculation method, Asr time, language and reminder controls.",
+    caption: "Settings · Prayer times",
+  },
+  {
+    src: "/projects/stories/sukoon-settings-3.webp",
+    width: 600,
+    height: 1368,
+    alt: "Sukoon Qaza settings with Witar inclusion, minutes-per-prayer control and about information.",
+    caption: "Settings · Qaza",
+  },
+] as const;
 
 type Particle = {
   x: number;
@@ -476,11 +563,22 @@ type SportlynkLayout = {
   w: number;
   d: number;
   u: number;
+  intro: number;
+  settle: number;
+  glide: number;
+  depart: number;
   tiltX: number;
   tiltY: number;
   zone: {
+    left: number;
+    top: number;
+    width: number;
+    height: number;
     dashW: number;
+    phoneW: number;
     phoneH: number;
+    dashShift: number;
+    phoneShift: number;
     dashTop: number;
     phoneTop: number;
   } | null;
@@ -758,8 +856,6 @@ export function ConceptStory() {
     ) return;
     const aboutTabs = Array.from(aboutCopy.querySelectorAll<HTMLButtonElement>("[data-role-tab]"));
     const heroTools = Array.from(heroToolsList.querySelectorAll<HTMLElement>("[data-hero-tool]"));
-    const heroSepX = new Float32Array(HERO_TOOLS.length);
-    const heroSepY = new Float32Array(HERO_TOOLS.length);
     const fitScreens = Array.from(fitScene.querySelectorAll<HTMLButtonElement>("[data-fit-screen]"));
     const fitSelectButtons = Array.from(fitScene.querySelectorAll<HTMLButtonElement>("[data-fit-select]"));
     const sukoonScreens = Array.from(sukoonScene.querySelectorAll<HTMLButtonElement>("[data-sukoon-screen]"));
@@ -962,7 +1058,7 @@ export function ConceptStory() {
       proofCardWidth = Math.max(112, ...proofCards.map(card => card.offsetWidth));
       askCopyBottom = askCopy.offsetTop + askCopy.offsetHeight;
       contactCopyBottom = contactCopy.offsetTop + contactCopy.offsetHeight;
-      contactLetterHeight = Math.max(118, contactLetter.scrollHeight);
+      contactLetterHeight = Math.max(84, contactLetter.offsetHeight || contactLetter.scrollHeight);
       aboutCopyBottom = aboutCopy.offsetTop + aboutCopy.offsetHeight;
       aboutStageHeight = Math.max(180, aboutStage.offsetHeight);
       const compactMore = width <= 700 || (isPortrait && width <= 760) || (!isPortrait && height <= 520 && width <= 950);
@@ -1088,42 +1184,65 @@ export function ConceptStory() {
 
     const getHeroOrbits = (layout: HeroLayout) => {
       const portraitRadius = layout.r * 0.5;
-      const iconClearance = isPortrait ? 17 : 18;
-      const edge = 28;
-      const minRx = Math.min(Math.max(1, width / 2 - edge), Math.max(layout.r * 0.58, portraitRadius + iconClearance + 7));
-      const availableRx = isPortrait
-        ? width / 2 - edge
-        : Math.min(layout.cx - (heroCopyRight + 24), width - edge - layout.cx);
-      const orbitSpanX = isPortrait ? 12 : Math.min(width * 0.032, 26);
-      const maxRx = Math.max(minRx, Math.min(Math.max(minRx, availableRx), minRx + orbitSpanX * 2.5));
-      const minRy = Math.max(layout.r * 0.52, portraitRadius + iconClearance + 5);
-      const availableRy = isPortrait
-        ? Math.min(layout.cy - (heroCopyBottom + 20), height - safeBottom - edge - layout.cy)
-        : height <= 560
-          ? Math.min(layout.cy - (54 + edge), height - safeBottom - edge - layout.cy)
-          : height * 0.5 - edge;
-      const orbitSpanY = isPortrait ? 10 : Math.min(height * 0.026, 18);
-      const maxRy = Math.max(minRy, Math.min(Math.max(minRy, availableRy), minRy + orbitSpanY * 2.5));
-      const lowRx = Math.min(minRx, maxRx);
-      const lowRy = Math.min(minRy, maxRy);
-      return HERO_ORBITS.map((orbit, index) => {
-        const spread = 0.18 + (index / (HERO_ORBITS.length - 1)) * 0.82;
-        let rx = mix(lowRx, maxRx, spread);
-        let ry = mix(lowRy, maxRy, spread);
-        const cos = Math.cos(orbit.rotation);
-        const sin = Math.sin(orbit.rotation);
-        const extentX = Math.hypot(rx * cos, ry * sin);
-        const extentY = Math.hypot(rx * sin, ry * cos);
-        const fit = Math.min(1, maxRx / Math.max(1, extentX), maxRy / Math.max(1, extentY));
-        rx *= fit;
-        ry *= fit;
-        rx = Math.min(maxRx, Math.max(rx, portraitRadius + iconClearance + 6));
-        ry = Math.min(maxRy, Math.max(ry, portraitRadius + iconClearance + 3));
+      const toolSize = isPortrait
+        ? Math.min(31, Math.max(23, width * 0.062))
+        : Math.min(34, Math.max(25, width * 0.023));
+      const toolRadius = toolSize * 0.5 + 1;
+      const edge = 8;
+      const parallax = width < 480 ? 2 : 5;
+      const minX = isPortrait ? edge : heroCopyRight + toolRadius + 10;
+      const maxX = width - edge - toolRadius;
+      const minY = isPortrait ? heroCopyBottom + toolRadius + 4 : edge + toolRadius;
+      const maxY = height - safeBottom - edge - toolRadius;
+      const maxRx = Math.max(1, Math.min(layout.cx - minX, maxX - layout.cx) - parallax);
+      const maxRy = Math.max(1, Math.min(layout.cy - minY, maxY - layout.cy) - parallax);
+      const tall = maxRy > maxRx * 1.18;
+      const minClearance = portraitRadius + toolRadius * 1.06 + 4;
+      return HERO_ORBITS.map(orbit => {
+        const roll = tall ? orbit.tallRoll : orbit.roll;
+        const cosRoll = Math.cos(roll);
+        const sinRoll = Math.sin(roll);
+        let tilt = orbit.tilt;
+        let cosTilt = Math.cos(tilt);
+        let sinTilt = Math.sin(tilt);
+        let extentX = Math.hypot(cosRoll, sinRoll * cosTilt);
+        let extentY = Math.hypot(sinRoll, cosRoll * cosTilt);
+        let maxR = Math.min(maxRx / extentX, maxRy / extentY);
+        let minR = minClearance / cosTilt;
+        for (let attempt = 0; attempt < 18 && minR > maxR + 0.001; attempt += 1) {
+          tilt *= 0.88;
+          cosTilt = Math.cos(tilt);
+          sinTilt = Math.sin(tilt);
+          extentX = Math.hypot(cosRoll, sinRoll * cosTilt);
+          extentY = Math.hypot(sinRoll, cosRoll * cosTilt);
+          maxR = Math.min(maxRx / extentX, maxRy / extentY);
+          minR = minClearance / cosTilt;
+        }
+        if (minR > maxR) {
+          const R = Math.max(1, Math.min(maxRx, maxRy));
+          return {
+            R,
+            roll,
+            cosTilt: 1,
+            sinTilt: 0,
+            cosRoll,
+            sinRoll,
+            amplitude: 0,
+            speed: orbit.speed * orbit.direction,
+            phase0: orbit.phase0,
+          };
+        }
+        const R = minR + (maxR - minR) * orbit.spread;
         return {
-          rx,
-          ry,
-          rotation: orbit.rotation,
+          R,
+          roll,
+          cosTilt,
+          sinTilt,
+          cosRoll,
+          sinRoll,
+          amplitude: R * sinTilt,
           speed: orbit.speed * orbit.direction,
+          phase0: orbit.phase0,
         };
       });
     };
@@ -1199,141 +1318,32 @@ export function ConceptStory() {
         const toolOpacity = reduced ? 1 : smooth((time - 3.8) / 0.4) * (1 - clamp01(layout.out));
         const parallaxX = !reduced && pointerActive && pointerFine ? (pointerX / Math.max(1, width) - 0.5) * 2 : 0;
         const parallaxY = !reduced && pointerActive && pointerFine ? (pointerY / Math.max(1, height) - 0.5) * 2 : 0;
+        const parallax = width < 480 ? 2 : 5;
         const orbits = getHeroOrbits(layout);
-        const toolSize = isPortrait
-          ? Math.min(31, Math.max(25, width * 0.064))
-          : Math.min(34, Math.max(26, width * 0.023));
-        const toolRadius = toolSize * 0.5 + 1;
-        const minPair = toolSize + 11;
-        const basePoints: Array<{ x: number; y: number; depth: number; scale: number; opacity: number }> = [];
+        const maxAmplitude = Math.max(1, ...orbits.map(orbit => orbit.amplitude));
         for (let index = 0; index < heroTools.length; index += 1) {
           const tool = heroTools[index];
           const meta = HERO_TOOLS[index];
           if (!tool || !meta) continue;
           const orbit = orbits[meta.orbit] ?? orbits[0];
           if (!orbit) continue;
-          const angle = reduced ? meta.phase : meta.phase + ambient * orbit.speed;
+          const phase = orbit.phase0 + meta.slot * (TWO_PI / (HERO_TOOL_COUNTS[meta.orbit] ?? 1));
+          const angle = reduced ? phase : phase + ambient * orbit.speed;
           const sinAngle = Math.sin(angle);
           const cosAngle = Math.cos(angle);
-          const localX = cosAngle * orbit.rx;
-          const localY = sinAngle * orbit.ry;
-          const cosRotation = Math.cos(orbit.rotation);
-          const sinRotation = Math.sin(orbit.rotation);
-          const x = layout.cx + localX * cosRotation - localY * sinRotation + parallaxX * (4 + meta.orbit * 1.5);
-          const y = layout.cy + localX * sinRotation + localY * cosRotation + parallaxY * (3 + meta.orbit * 1.2);
-          const depth = (sinAngle + 1) / 2;
-          const scale = 0.84 + depth * 0.2;
-          basePoints[index] = { x, y, depth, scale, opacity: toolOpacity * (0.62 + depth * 0.38) };
-        }
-
-        const sepDecay = reduced ? 1 : 0.982;
-        const nextSepX = Float64Array.from(heroSepX, value => value * sepDecay);
-        const nextSepY = Float64Array.from(heroSepY, value => value * sepDecay);
-        for (let pass = 0; pass < 3; pass += 1) {
-          for (let first = 0; first < basePoints.length; first += 1) {
-            const a = basePoints[first];
-            if (!a) continue;
-            for (let second = first + 1; second < basePoints.length; second += 1) {
-              const b = basePoints[second];
-              if (!b) continue;
-              const ax = a.x + nextSepX[first];
-              const ay = a.y + nextSepY[first];
-              const bx = b.x + nextSepX[second];
-              const by = b.y + nextSepY[second];
-              let dx = bx - ax;
-              let dy = by - ay;
-              let distance = Math.hypot(dx, dy);
-              if (distance >= minPair) continue;
-              if (distance < 0.001) {
-                const radialAngle = Math.atan2(a.y - layout.cy, a.x - layout.cx);
-                dx = -Math.sin(radialAngle);
-                dy = Math.cos(radialAngle);
-                distance = 1;
-              }
-              const nx = dx / distance;
-              const ny = dy / distance;
-              const push = (minPair - distance) * 0.5;
-              nextSepX[first] -= nx * push;
-              nextSepY[first] -= ny * push;
-              nextSepX[second] += nx * push;
-              nextSepY[second] += ny * push;
-            }
-          }
-        }
-
-        const minX = isPortrait ? 8 : heroCopyRight + toolRadius + 10;
-        const maxX = Math.max(minX, width - 8 - toolRadius);
-        const minY = isPortrait ? heroCopyBottom + toolRadius + 4 : 8 + toolRadius;
-        const maxY = Math.max(minY, height - safeBottom - 8 - toolRadius);
-        const minRadial = layout.r * 0.5 + toolRadius + 5;
-        const sepEase = reduced ? 1 : 1 - Math.pow(1 - 0.16, particleDelta / 0.016667);
-        const finalX = new Float64Array(HERO_TOOLS.length);
-        const finalY = new Float64Array(HERO_TOOLS.length);
-        for (let index = 0; index < basePoints.length; index += 1) {
-          const point = basePoints[index];
-          if (!point) continue;
-          let sx = nextSepX[index] ?? 0;
-          let sy = nextSepY[index] ?? 0;
-          const magnitude = Math.hypot(sx, sy);
-          if (magnitude > 30) {
-            sx *= 30 / magnitude;
-            sy *= 30 / magnitude;
-          }
-          heroSepX[index] += (sx - heroSepX[index]) * sepEase;
-          heroSepY[index] += (sy - heroSepY[index]) * sepEase;
-          finalX[index] = point.x + heroSepX[index];
-          finalY[index] = point.y + heroSepY[index];
-        }
-        for (let pass = 0; pass < 4; pass += 1) {
-          let moved = false;
-          for (let first = 0; first < basePoints.length; first += 1) {
-            if (!basePoints[first]) continue;
-            for (let second = first + 1; second < basePoints.length; second += 1) {
-              if (!basePoints[second]) continue;
-              let dx = finalX[second] - finalX[first];
-              let dy = finalY[second] - finalY[first];
-              let distance = Math.hypot(dx, dy);
-              if (distance >= minPair) continue;
-              if (distance < 0.001) {
-                const radialAngle = Math.atan2(basePoints[first].y - layout.cy, basePoints[first].x - layout.cx);
-                dx = -Math.sin(radialAngle);
-                dy = Math.cos(radialAngle);
-                distance = 1;
-              }
-              const nx = dx / distance;
-              const ny = dy / distance;
-              const push = (minPair - distance) * 0.5 + 0.25;
-              finalX[first] -= nx * push;
-              finalY[first] -= ny * push;
-              finalX[second] += nx * push;
-              finalY[second] += ny * push;
-              moved = true;
-            }
-          }
-          for (let index = 0; index < basePoints.length; index += 1) {
-            if (!basePoints[index]) continue;
-            const relX = finalX[index] - layout.cx;
-            const relY = finalY[index] - layout.cy;
-            const radial = Math.hypot(relX, relY);
-            if (radial < minRadial) {
-              const ux = radial > 0.001 ? relX / radial : 0;
-              const uy = radial > 0.001 ? relY / radial : -1;
-              finalX[index] = layout.cx + ux * minRadial;
-              finalY[index] = layout.cy + uy * minRadial;
-            }
-            finalX[index] = Math.max(minX, Math.min(maxX, finalX[index]));
-            finalY[index] = Math.max(minY, Math.min(maxY, finalY[index]));
-          }
-          if (!moved) break;
-        }
-        for (let index = 0; index < basePoints.length; index += 1) {
-          const point = basePoints[index];
-          const tool = heroTools[index];
-          if (!point || !tool) continue;
-          heroSepX[index] = finalX[index] - point.x;
-          heroSepY[index] = finalY[index] - point.y;
-          tool.style.opacity = String(point.opacity);
-          tool.style.transform = `translate3d(${finalX[index]}px, ${finalY[index]}px, 0) translate(-50%, -50%) scale(${point.scale})`;
+          const localX = cosAngle * orbit.R;
+          const localY = sinAngle * orbit.R * orbit.cosTilt;
+          const projectedX = localX * orbit.cosRoll - localY * orbit.sinRoll;
+          const projectedY = localX * orbit.sinRoll + localY * orbit.cosRoll;
+          const z = orbit.amplitude * sinAngle;
+          const depth = clamp01((z / maxAmplitude + 1) / 2);
+          const parallaxWeight = 0.3 + depth * 0.7;
+          const x = layout.cx + projectedX + parallaxX * parallax * parallaxWeight;
+          const y = layout.cy + projectedY + parallaxY * parallax * parallaxWeight;
+          const scale = 0.88 + depth * 0.16;
+          tool.style.opacity = String(toolOpacity * (0.74 + depth * 0.26));
+          tool.style.zIndex = String(Math.round(1000 + z));
+          tool.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale})`;
         }
       } else {
         heroScene.style.visibility = "hidden";
@@ -1497,7 +1507,7 @@ export function ConceptStory() {
       const orbits = getHeroOrbits(layout);
       for (const orbit of orbits) {
         context.beginPath();
-        context.ellipse(layout.cx, layout.cy, orbit.rx, orbit.ry, orbit.rotation, 0, TWO_PI);
+        context.ellipse(layout.cx, layout.cy, orbit.R, orbit.R * orbit.cosTilt, orbit.roll, 0, TWO_PI);
         context.stroke();
       }
       context.globalAlpha = 1;
@@ -1971,39 +1981,82 @@ export function ConceptStory() {
         ? time >= SPORTLYNK_START && time < SPORTLYNK_END
         : opacity > 0.001;
       const u = reduced ? 1 : clamp01((time - SPORTLYNK_START) / (SPORTLYNK_END - SPORTLYNK_START));
-      const cx = isPortrait ? width / 2 : width * 0.69;
-      let cy = isPortrait ? height * 0.68 : height * 0.52;
-      let h = isPortrait ? Math.min(height * 0.45, width * 0.95) : height * 0.72;
-      let w = isPortrait ? width * 0.82 : width * 0.42;
+      const intro = reduced ? 1 : smooth(u / 0.42);
+      const settle = reduced ? 1 : smooth((u - 0.1) / 0.45);
+      const glide = reduced ? 0 : smooth((u - 0.25) / 0.55);
+      const depart = reduced ? 0 : smooth((u - 0.78) / 0.22);
+      let cx = width * 0.69;
+      let cy = height * 0.52;
+      let h = Math.max(120, height * 0.72);
+      let w = Math.max(180, width * 0.42);
       let zone: SportlynkLayout["zone"] = null;
 
       if (isPortrait) {
-        const top = sportlynkCopyBottom + Math.max(10, height * 0.016);
+        const top = sportlynkCopyBottom + Math.max(8, height * 0.014);
         const bottom = height - Math.max(10, safeBottom + 8);
-        const available = Math.max(150, bottom - top);
-        const messageSpace = 46;
-        h = Math.min(h, Math.max(84, available - messageSpace - 8));
-        const courtHalf = h * 0.62 * 0.5;
-        const minCy = top + courtHalf;
-        const maxCy = Math.max(minCy, bottom - courtHalf - messageSpace);
-        cy = Math.min(Math.max(top + (bottom - top - messageSpace) * 0.52, minCy), maxCy);
-        w = Math.min(w, width - 28);
-
-        const dashW = Math.min(width * 0.86, 420);
+        const stageHeight = Math.max(92, bottom - top);
+        const stageWidth = Math.max(120, width);
+        const dashW = Math.min(width * 0.86, 420, Math.max(150, stageHeight * 0.64 * (1600 / 833)));
         const dashH = dashW * (833 / 1600);
-        let phoneH = Math.max(170, Math.min(330, available * 0.6));
-        const maxPhoneH = Math.max(110, available - dashH + 70);
-        phoneH = Math.max(110, Math.min(phoneH, maxPhoneH));
-        const overlap = Math.max(18, dashH + phoneH - available + 8);
-        const blockH = dashH + phoneH - overlap;
-        const dashTop = top + Math.max(0, (available - blockH) / 2);
-        const phoneTop = dashTop + dashH - overlap;
-        zone = { dashW, phoneH, dashTop, phoneTop };
+        let phoneH = Math.max(132, Math.min(300, stageHeight * 0.58));
+        const maxPhoneH = Math.max(104, stageHeight - dashH + 56);
+        phoneH = Math.max(104, Math.min(phoneH, maxPhoneH));
+        const phoneW = phoneH * (702 / 1600);
+        const overlap = Math.max(16, dashH + phoneH - stageHeight + 8);
+        const blockH = Math.min(stageHeight, dashH + phoneH - overlap);
+        const dashTop = Math.max(0, (stageHeight - blockH) / 2);
+        const phoneTop = Math.max(0, Math.min(stageHeight - phoneH, dashTop + dashH - overlap));
+        const dashShift = Math.min(dashW * 0.16, Math.max(0, (stageWidth - dashW) / 2 - 8));
+        const phoneShift = Math.min(phoneW * 0.96, Math.max(0, (stageWidth - phoneW) / 2 - 8));
+        cx = stageWidth / 2;
+        cy = top + stageHeight / 2;
+        w = dashW;
+        h = Math.max(88, stageHeight * 0.84);
+        zone = {
+          left: 0,
+          top,
+          width: stageWidth,
+          height: stageHeight,
+          dashW,
+          phoneW,
+          phoneH,
+          dashShift,
+          phoneShift,
+          dashTop,
+          phoneTop,
+        };
       } else {
-        const leftLimit = Math.max(16, sportlynkCopyRight + 26);
-        const leftRoom = cx - leftLimit;
-        const rightRoom = width - 26 - cx;
-        w = Math.min(w, Math.max(180, Math.min(leftRoom, rightRoom) / 0.59));
+        const compact = height <= 540;
+        const edgeMargin = width <= 760 ? 12 : 18;
+        const stageLeft = Math.max(16, sportlynkCopyRight + edgeMargin);
+        const stageRight = width - edgeMargin;
+        const stageTop = compact ? Math.max(safeTop + 52, 10) : Math.max(safeTop + 64, 14);
+        const stageBottom = height - Math.max(safeBottom + 14, 10);
+        const stageWidth = Math.max(140, stageRight - stageLeft);
+        const stageHeight = Math.max(120, stageBottom - stageTop);
+        const edgePad = Math.min(14, stageWidth * 0.035);
+        const dashW = Math.max(150, Math.min(520, stageWidth * 0.64, stageHeight * 0.74 * (1600 / 833)));
+        const phoneW = Math.max(66, Math.min(170, stageWidth * 0.3, stageHeight * 0.78 * (702 / 1600)));
+        const phoneH = phoneW * (1600 / 702);
+        const dashShift = Math.min(dashW * 0.62, Math.max(0, (stageWidth - dashW) / 2 - edgePad));
+        const phoneShift = Math.max(0, (stageWidth - phoneW) / 2 - edgePad);
+        cx = stageLeft + stageWidth / 2;
+        cy = stageTop + stageHeight / 2;
+        w = dashW;
+        h = stageHeight;
+        zone = {
+          left: stageLeft,
+          top: stageTop,
+          width: stageWidth,
+          height: stageHeight,
+          dashW,
+          phoneW,
+          phoneH,
+          dashShift,
+          phoneShift,
+          dashTop: 0,
+          phoneTop: 0,
+        };
       }
 
       let targetTiltX = 0;
@@ -2030,6 +2083,10 @@ export function ConceptStory() {
         w,
         d: h * 0.62,
         u,
+        intro,
+        settle,
+        glide,
+        depart,
         tiltX: sportlynkTiltX,
         tiltY: sportlynkTiltY,
         zone,
@@ -2048,25 +2105,58 @@ export function ConceptStory() {
       sportlynkCopy.style.transform = `translateY(${layout.copyOffsetY}px)`;
       if (sportlynkShots && sportlynkShotsOk) {
         const zoneKey = layout.zone
-          ? `${Math.round(layout.zone.dashW)}:${Math.round(layout.zone.phoneH)}:${Math.round(layout.zone.dashTop)}:${Math.round(layout.zone.phoneTop)}`
+          ? [
+              layout.zone.left,
+              layout.zone.top,
+              layout.zone.width,
+              layout.zone.height,
+              layout.zone.dashW,
+              layout.zone.phoneW,
+              layout.zone.phoneH,
+              layout.zone.dashShift,
+              layout.zone.phoneShift,
+              layout.zone.dashTop,
+              layout.zone.phoneTop,
+            ].map(value => Math.round(value)).join(":")
           : "";
         if (zoneKey !== sportlynkZoneKey) {
           sportlynkZoneKey = zoneKey;
           if (layout.zone) {
+            sportlynkShots.style.setProperty("--sport-stage-left", `${layout.zone.left}px`);
+            sportlynkShots.style.setProperty("--sport-stage-top", `${layout.zone.top}px`);
+            sportlynkShots.style.setProperty("--sport-stage-w", `${layout.zone.width}px`);
+            sportlynkShots.style.setProperty("--sport-stage-h", `${layout.zone.height}px`);
             sportlynkShots.style.setProperty("--sport-dash-w", `${layout.zone.dashW}px`);
             sportlynkShots.style.setProperty("--sport-phone-h", `${layout.zone.phoneH}px`);
-            sportlynkShots.style.setProperty("--sport-phone-w", `${layout.zone.phoneH * (702 / 1600)}px`);
+            sportlynkShots.style.setProperty("--sport-phone-w", `${layout.zone.phoneW}px`);
+            sportlynkShots.style.setProperty("--sport-dash-shift", `${layout.zone.dashShift}px`);
+            sportlynkShots.style.setProperty("--sport-phone-shift", `${layout.zone.phoneShift}px`);
             sportlynkShots.style.setProperty("--sport-dash-top", `${layout.zone.dashTop}px`);
             sportlynkShots.style.setProperty("--sport-phone-top", `${layout.zone.phoneTop}px`);
           } else {
-            for (const name of ["--sport-dash-w", "--sport-phone-h", "--sport-phone-w", "--sport-dash-top", "--sport-phone-top"]) {
+            for (const name of [
+              "--sport-stage-left",
+              "--sport-stage-top",
+              "--sport-stage-w",
+              "--sport-stage-h",
+              "--sport-dash-w",
+              "--sport-phone-h",
+              "--sport-phone-w",
+              "--sport-dash-shift",
+              "--sport-phone-shift",
+              "--sport-dash-top",
+              "--sport-phone-top",
+            ]) {
               sportlynkShots.style.removeProperty(name);
             }
           }
         }
-        const enter = reduced ? 1 : smooth((layout.u + 0.12) * 2);
-        sportlynkShots.style.opacity = String(layout.opacity * enter);
-        sportlynkShots.style.transform = `translate3d(0, ${(1 - enter) * 80}px, 0) rotateX(${layout.tiltX}deg) rotateY(${layout.tiltY}deg)`;
+        const groupScale = reduced ? 1 : 0.93 + layout.intro * 0.07 - layout.depart * 0.06;
+        const scrollRotateX = reduced ? 0 : (1 - layout.intro) * 6 - layout.depart * 4 + layout.glide * 0.8;
+        const scrollRotateY = reduced ? 0 : (1 - layout.intro) * -5 - layout.glide * 1.6;
+        sportlynkShots.style.opacity = String(layout.opacity);
+        sportlynkShots.style.transform =
+          `rotateX(${layout.tiltX + scrollRotateX}deg) rotateY(${layout.tiltY + scrollRotateY}deg) scale(${groupScale})`;
       }
       sportlynkShotButtons.forEach((button, index) => {
         const delta = (sportFanPick - index + 3) % 3;
@@ -2075,6 +2165,18 @@ export function ConceptStory() {
         button.dataset.selected = index === sportFanPick ? "true" : "false";
         button.setAttribute("aria-pressed", index === sportFanPick ? "true" : "false");
         button.tabIndex = button.dataset.failed === "true" ? -1 : 0;
+        const isLandscapeShot = button.dataset.shotFormat === "landscape";
+        const hasShift = !isPortrait || !isLandscapeShot;
+        const stagger = reduced ? 0 : delta === 0 ? 0 : delta === 1 ? 0.06 : 0.12;
+        const screenIn = reduced ? 1 : smooth((layout.u - stagger) / 0.36);
+        const supportReveal = delta === 0 ? 1 : 0.74 + 0.26 * layout.settle;
+        const reveal = reduced ? 1 : screenIn * supportReveal;
+        const inward = delta === 0 ? 0 : delta === 1 ? -1 : 1;
+        const enterOffset = hasShift && !reduced ? inward * (1 - screenIn) * 20 : 0;
+        const driftOffset = hasShift && !reduced ? -inward * layout.glide * 3.5 : 0;
+        button.style.setProperty("translate", `${(enterOffset + driftOffset).toFixed(2)}px 0px`);
+        button.style.setProperty("--sport-reveal", reveal.toFixed(3));
+        button.style.setProperty("--sport-focus", reduced ? "0" : layout.glide.toFixed(3));
       });
     };
 
@@ -2970,26 +3072,42 @@ export function ConceptStory() {
       contactCopy.style.transform = `translateY(${reduced ? 0 : (1 - enter) * 60 - exit * 60}px)`;
       const flapOpen = reduced ? 1 : smooth((time - 84) / 1);
       const letterOut = reduced ? 1 : smooth((time - 85) / 1.2);
-      let letterDistance = 125;
+      const letterHeight = Math.max(84, contactLetterHeight);
+      const tuckRatio = 0.36;
+      let letterDistance = Math.round(240 * (1 - tuckRatio));
       if (isPortrait) {
-        const topLimit = contactCopyBottom + Math.max(12, height * 0.016);
-        const bottomLimit = height - Math.max(12, safeBottom + 10);
-        const available = Math.max(150, bottomLimit - topLimit);
-        const letterHeight = Math.min(Math.max(132, contactLetterHeight), Math.max(140, available * 0.62));
-        const travel = Math.min(64, Math.max(22, Math.min(available * 0.14, contactLetterHeight * 0.4)));
-        letterDistance = Math.round(travel);
-        const envelopeHeight = Math.min(232, Math.max(132, letterHeight), Math.max(124, available - letterDistance - 8));
-        const envelopeCenterY = topLimit + letterDistance + envelopeHeight / 2;
+        const topLimit = contactCopyBottom + Math.max(10, height * 0.014);
+        const bottomLimit = height - Math.max(10, safeBottom + 8);
+        const available = Math.max(120, bottomLimit - topLimit);
+        const minHeight = Math.max(124, letterHeight * 1.52);
+        const fitHeight = (available - letterHeight) / (1 - tuckRatio);
+        const preferredHeight = Math.max(minHeight, 196);
+        const envelopeHeight = Math.min(232, Math.max(minHeight, Math.min(preferredHeight, fitHeight)));
+        const tuck = envelopeHeight * tuckRatio;
+        letterDistance = Math.round(envelopeHeight - tuck);
+        const openHeight = letterHeight + letterDistance;
+        const free = Math.max(0, available - openHeight);
+        const openTop = topLimit + free * 0.5;
+        const envelopeTop = openTop + letterHeight - tuck;
+        const envelopeCenterY = envelopeTop + envelopeHeight / 2;
         contactEnvelope.style.top = `${Math.round(envelopeCenterY)}px`;
         contactEnvelope.style.blockSize = `${Math.round(envelopeHeight)}px`;
         contactEnvelope.style.inlineSize = `${Math.round(Math.min(width * 0.88, 360))}px`;
       } else if (height < 620) {
         const headerBottom = safeTop + 56;
         const bottomLimit = height - Math.max(10, safeBottom + 8);
-        const envelopeHeight = Math.min(232, Math.max(124, Math.min(contactLetterHeight, bottomLimit - headerBottom - 16)));
-        const envelopeCenterY = bottomLimit - envelopeHeight / 2 - 2;
-        const room = Math.max(28, envelopeCenterY - envelopeHeight / 2 - headerBottom - 4);
-        letterDistance = Math.round(Math.min(125, room));
+        const available = Math.max(120, bottomLimit - headerBottom);
+        const minHeight = Math.max(124, letterHeight * 1.52);
+        const fitHeight = (available - letterHeight) / (1 - tuckRatio);
+        const preferredHeight = Math.max(minHeight, 212);
+        const envelopeHeight = Math.min(232, Math.max(minHeight, Math.min(preferredHeight, fitHeight)));
+        const tuck = envelopeHeight * tuckRatio;
+        letterDistance = Math.round(envelopeHeight - tuck);
+        const openHeight = letterHeight + letterDistance;
+        const free = Math.max(0, available - openHeight);
+        const openTop = headerBottom + free * 0.5;
+        const envelopeTop = openTop + letterHeight - tuck;
+        const envelopeCenterY = envelopeTop + envelopeHeight / 2;
         contactEnvelope.style.top = `${Math.round(envelopeCenterY)}px`;
         contactEnvelope.style.blockSize = `${Math.round(envelopeHeight)}px`;
         contactEnvelope.style.inlineSize = `${Math.round(Math.min(width * 0.34, 360))}px`;
@@ -3001,8 +3119,11 @@ export function ConceptStory() {
       contactEnvelope.style.opacity = String(reduced ? 1 : opacity);
       contactEnvelope.style.transform = `translateY(${reduced ? 0 : (1 - enter) * 200}px)`;
       contactFlap.style.transform = `scaleY(${1 - 2 * flapOpen})`;
-      contactFlap.style.zIndex = flapOpen > 0.5 ? "0" : "3";
+      contactFlap.style.zIndex = flapOpen > 0.48 ? "0" : "5";
+      contactLetter.style.opacity = String(reduced ? 1 : smooth((time - 84.55) / 0.45));
       contactLetter.style.transform = `translateY(${-letterOut * letterDistance}px)`;
+      contactLetter.style.zIndex = "1";
+      contactLetter.dataset.open = letterOut > 0.05 ? "true" : "false";
       contactFront.style.zIndex = "2";
     };
 
@@ -3741,8 +3862,6 @@ export function ConceptStory() {
       if (resizeFrameId) cancelAnimationFrame(resizeFrameId);
       resizeFrameId = requestAnimationFrame(() => {
         resizeFrameId = 0;
-        heroSepX.fill(0);
-        heroSepY.fill(0);
         measure();
         if (reducedQuery.matches) {
           scrollOffset = getScrollGoal();
@@ -3774,8 +3893,6 @@ export function ConceptStory() {
       engineeringTiltX = 0;
       engineeringTiltY = 0;
       moreLift.fill(0);
-      heroSepX.fill(0);
-      heroSepY.fill(0);
       clearFitHover();
       clearMoreHover();
       scrollOffset = getScrollGoal();
@@ -4144,26 +4261,36 @@ export function ConceptStory() {
             </div>
             <div ref={aboutStageRef} className={styles.aboutStage} data-story-about-stage>
               <div className={styles.aboutVisual}>
-                <div
-                  className={styles.aboutOrbits}
-                  role="img"
-                  aria-label="GitHub and LinkedIn icons orbiting the portrait"
-                >
-                  <span className={`${styles.aboutOrbit} ${styles.aboutOrbitOne}`} aria-hidden="true">
-                    <span className={`${styles.aboutOrbitIcon} ${styles.aboutOrbitGithub}`}>
+                <div className={styles.aboutOrbits}>
+                  <span className={`${styles.aboutOrbit} ${styles.aboutOrbitOne}`}>
+                    <a
+                      className={`${styles.aboutOrbitIcon} ${styles.aboutOrbitGithub}`}
+                      href={GITHUB_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Open GitHub profile"
+                    >
                       <span
                         className={styles.aboutOrbitGlyph}
                         style={{ "--tool-mark": "url(/brand/github.svg)" } as CSSProperties}
+                        aria-hidden="true"
                       />
-                    </span>
+                    </a>
                   </span>
-                  <span className={`${styles.aboutOrbit} ${styles.aboutOrbitTwo}`} aria-hidden="true">
-                    <span className={`${styles.aboutOrbitIcon} ${styles.aboutOrbitLinkedin}`}>
+                  <span className={`${styles.aboutOrbit} ${styles.aboutOrbitTwo}`}>
+                    <a
+                      className={`${styles.aboutOrbitIcon} ${styles.aboutOrbitLinkedin}`}
+                      href={LINKEDIN_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Open LinkedIn profile"
+                    >
                       <span
                         className={styles.aboutOrbitGlyph}
                         style={{ "--tool-mark": "url(/brand/linkedin-glyph.svg)" } as CSSProperties}
+                        aria-hidden="true"
                       />
-                    </span>
+                    </a>
                   </span>
                 </div>
                 <Image
@@ -4263,7 +4390,7 @@ export function ConceptStory() {
                   Explore {sportlynkScreenshots.length} screens
                 </button>
                 <button type="button" className={styles.fitGithub} data-sport-expand>Expand screen</button>
-                <span className={styles.fitStatus}>In development · Team project</span>
+                <span className={styles.fitStatus}>Completed · Team FYP</span>
               </div>
             </div>
             {SPORTLYNK_FAN_SCREENS.length > 0 ? (

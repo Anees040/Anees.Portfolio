@@ -4,8 +4,8 @@ import { ScrollLayers } from "./scroll-layers";
 
 const diagrams = {
   sportlynk: {
-    caption: "Conceptual booking lifecycle · Design concerns for the team’s work in progress",
-    explanation: "A request, a payment response and a reservation are different states. This conceptual sequence shows the responsibilities I want to keep connected, including cancellation and check-in. It is not an implemented backend diagram.",
+    caption: "Implemented booking lifecycle · Request, payment, reservation and check-in",
+    explanation: "A request, a payment response and a reservation are different states. The sequence shows the responsibilities SportLynk keeps connected, including cancellation and check-in.",
     nodes: [ ["Request", "Player + venue + time", 12, 30], ["Coordinate", "Owner & payment state", 50, 30], ["Confirm", "One accepted reservation", 88, 30], ["Cancel / release", "Lifecycle concern", 30, 78], ["Check in", "Attendance state", 76, 78] ],
     paths: ["M110 115H450", "M450 115H790", "M450 115V225H270V290", "M790 115V290H680"],
   },

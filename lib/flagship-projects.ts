@@ -24,8 +24,8 @@ export const flagshipProjects: readonly FlagshipProject[] = [
     kind: "Sports venue booking & competition platform",
     ownership: "Team final-year project · team of two",
     description: "A venue booking and competition platform for players, teams and venue owners: discover grounds, hold slots, pay, compete and coordinate the game in one place.",
-    status: "In development · Private repository",
-    statusDetail: "CV documents a 95-screen Flutter app and 306 endpoint declarations. Not launched.",
+    status: "Completed · Team FYP",
+    statusDetail: "CV documents a 95-screen Flutter app and 306 endpoint declarations. Private repository.",
     technologies: ["Flutter", "Node.js / Express", "PostgreSQL", "Socket.IO", "FastAPI"],
     highlights: [
       "Booking safety uses expiring holds, row locks and idempotency, so simultaneous requests produce one accepted reservation and one conflict.",

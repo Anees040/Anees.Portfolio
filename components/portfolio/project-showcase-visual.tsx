@@ -152,7 +152,7 @@ export function SportLynkShowcase({ images }: { images: FlagshipProject["images"
           );
         })}
       </div>
-      <p className={styles.visualCaption}>Genuine SportLynk screens — mobile app and venue-owner web dashboard. Private build, in development.</p>
+      <p className={styles.visualCaption}>Genuine SportLynk screens — mobile app and venue-owner web dashboard. Completed team Final Year Project; private repository.</p>
     </div>
   );
 }
@@ -166,7 +166,7 @@ export function ProjectVisual({ project }: { project: FlagshipProject }) {
     return (
       <div className={`${styles.showcaseVisual} ${styles.sportlynkVisual}`} data-work-screens data-showcase="sportlynk">
         <SportLynkPreview />
-        <p className={styles.visualCaption}>SportLynk is in development; application screens are being added.</p>
+        <p className={styles.visualCaption}>SportLynk is complete; application screens are available in the case study.</p>
       </div>
     );
   }
